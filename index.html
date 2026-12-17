@@ -1,10 +1,215 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>Diego Yungh</title>
-  </head>
-  <body>
-    <p>Eita! Ta construindo devagar e sempre...</p>
-  </body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yungh Labs</title>
+<meta name="claude:search" content="One-page site for Yungh Labs, an engineering lab for systems, software and AI, in English with a Portuguese switch. It presents process automation with AI agents, an AI-agent software factory, problems solved with custom systems, and email and WhatsApp contact buttons. Clean black, white and green look with a hexagon logo.">
+<meta name="description" content="Yungh Labs: process automation with AI agents. Process mapping and redesign, AI agent orchestration, automated workflows and custom software.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 6 106.8 33v54L60 114 13.2 87V33z' fill='%23fff' stroke='%231e1e1e' stroke-width='10'/%3E%3Cpath d='M33 45 60 58 87 45M60 58v34' fill='none' stroke='%235fa027' stroke-width='10'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yungh Labs">
+<meta property="og:description" content="I look at a process and find where it can get better. Process automation with AI agents, automated workflows and custom software.">
+<meta property="og:image" content="https://yunghlabs.com.br/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111311);--ink:light-dark(#1e1e1e,#f2f2ef);--soft:light-dark(#5a5d58,#a9ada5);--line:light-dark(#e6e7e3,#2a2d29);--card:light-dark(#f6f7f4,#191c18);--green:#5fa027;--gtext:light-dark(#4a8a17,#7fc244);--band:#1e1e1e;--bandink:#f2f2ef}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.4vw,56px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+.mark .y{stroke:var(--green)}
+/* header */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:18px;letter-spacing:.01em}
+.brand svg{width:30px;height:30px}
+.brand b{color:var(--gtext);font-weight:800}
+nav{display:flex;gap:4px}
+nav a{text-decoration:none;font-weight:500;font-size:15px;padding:12px 12px;color:var(--soft)}
+nav a:hover{color:var(--ink)}
+@media(max-width:620px){nav a{display:none}}
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(24px,5vw,72px);padding-block:clamp(48px,9vw,110px)}
+.hero p{font-size:clamp(17px,1.6vw,19px);color:var(--soft);margin-top:22px;max-width:36em}
+.hero .who{color:var(--ink);font-weight:700}
+.hero .mark{display:block;width:100%;height:auto;max-width:320px;margin:0 auto}
+.lockup{text-align:center;margin-top:18px}
+.lockup .name{font-weight:800;font-size:clamp(26px,3.2vw,38px);letter-spacing:.01em;line-height:1}
+.lockup .name b{color:var(--gtext)}
+.lockup .sub{margin-top:10px;font-size:13px;letter-spacing:.32em;font-weight:500;color:var(--soft)}
+.lockup .sub i{font-style:normal;color:var(--green)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero figure{order:-1}.hero .mark{max-width:220px}}
+figure{margin:0}
+/* method band */
+.band{background:var(--band);color:var(--bandink);padding-block:clamp(56px,8vw,96px)}
+.band .lead{color:#b9bdb5;max-width:40em;margin-top:16px;font-size:17px}
+.steps{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.steps li{padding:26px 26px 4px 0;border-top:3px solid #3a3d38;position:relative}
+.steps li::before{content:"";position:absolute;top:-3px;left:0;width:46px;height:3px;background:var(--green)}
+.steps h3{color:#fff;margin-bottom:10px}
+.steps p{color:#b9bdb5}
+.flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.flow span{border:1px solid #3a3d38;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;color:#dfe2db}
+.flow span.on{border-color:var(--green);color:#fff;background:#2b3a1f}
+@media(max-width:760px){.steps{grid-template-columns:1fr}.steps li{padding-right:0}}
+/* factory */
+.factory{padding-block:clamp(56px,8vw,96px)}
+.factory .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.factory p{font-size:17px;color:var(--soft)}
+.factory p+p{margin-top:14px}
+.factory strong{color:var(--ink)}
+@media(max-width:760px){.factory .wrap{grid-template-columns:1fr}}
+/* projects */
+.projects{padding-block:0 clamp(56px,8vw,96px)}
+.projects .intro{color:var(--soft);font-size:17px;max-width:40em;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.card .for{font-size:14px;color:var(--gtext);font-weight:700}
+.card p{color:var(--soft)}
+.card a{margin-top:auto;font-weight:700;font-size:15px;text-decoration:none;color:var(--gtext);padding-top:8px}
+.card a:hover{text-decoration:underline}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+/* footer */
+footer{border-top:1px solid var(--line);padding-block:44px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:flex-end}
+footer h2{font-size:clamp(24px,3vw,32px)}
+footer p{color:var(--soft);margin-top:8px}
+.contact{display:flex;flex-wrap:wrap;gap:10px}
+.contact a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:600}
+.contact a.main{background:var(--green);border-color:var(--green);color:#fff}
+.legal{width:100%;font-size:13px;color:var(--soft);margin-top:20px}
+.draft{font-size:13px;color:var(--soft);font-style:italic}
+html[data-lang=pt] .en,html:not([data-lang=pt]) .pt{display:none}
+#lang{font:inherit;font-weight:700;font-size:14px;min-width:44px;min-height:44px;margin-left:6px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+#lang:hover{border-color:var(--green)}
+#lang:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.card h3{font-size:19px;line-height:1.3}
+nav{align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#topo" aria-label="Yungh Labs">
+      <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6 106.8 33v54L60 114 13.2 87V33z" fill="none" stroke="currentColor" stroke-width="10"/><path class="y" d="M33 45 60 58 87 45M60 58v34" fill="none" stroke-width="10"/></svg>
+      <span>YUNGH <b>LABS</b></span>
+    </a>
+    <nav>
+      <a href="#como"><span class="en">How I work</span><span class="pt">Como trabalho</span></a>
+      <a href="#problemas"><span class="en">Problems solved</span><span class="pt">Problemas resolvidos</span></a>
+      <a href="#contato"><span class="en">Contact</span><span class="pt">Contato</span></a>
+      <button id="lang" type="button" aria-label="Mudar para português / Switch to English"><span class="en">PT</span><span class="pt">EN</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1><span class="en">I look at a process and find where it can get better.</span><span class="pt">Eu olho para um processo e encontro onde ele pode melhorar.</span></h1>
+        <p><span class="en"><span class="who">Yungh Labs is an engineering lab for systems, software and AI.</span> For almost 20 years I have mapped how work really happens, found the bottlenecks and redesigned the operation. Today that means process automation with AI agents, automated workflows and custom software.</span><span class="pt"><span class="who">A Yungh Labs é um laboratório de engenharia de sistemas, software e IA.</span> Há quase 20 anos mapeio como o trabalho acontece de verdade, encontro os gargalos e redesenho a operação. Hoje isso significa automação de processos com agentes de IA, workflows automatizados e software sob medida.</span></p>
+      </div>
+      <figure>
+        <img class="mark" src="logo-mark.png" width="380" height="425" alt="Yungh Labs logo">
+        <div class="lockup" aria-hidden="true">
+          <div class="name">YUNGH <b>LABS</b></div>
+          <div class="sub">SYSTEMS <i>•</i> SOFTWARE <i>•</i> AI</div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="como">
+    <div class="wrap">
+      <h2><span class="en">From diagnosis to operation</span><span class="pt">Do diagnóstico à operação</span></h2>
+      <p class="lead"><span class="en">I start from the process, not the tool. Technology goes where it pays off.</span><span class="pt">Começo pelo processo, não pela ferramenta. A tecnologia entra onde gera resultado.</span></p>
+      <ol class="steps">
+        <li><h3><span class="en">Process mapping</span><span class="pt">Mapeamento de processos</span></h3><p><span class="en">I document the process as it actually runs, with the people who do the work, to find bottlenecks, rework and manual steps.</span><span class="pt">Levanto o processo como ele acontece de fato, junto de quem executa, para achar gargalos, retrabalho e etapas manuais.</span></p></li>
+        <li><h3><span class="en">Redesign and optimization</span><span class="pt">Redesenho e otimização</span></h3><p><span class="en">I define the future process: what to automate, what to reorder and what to drop. Sometimes the answer is new equipment or a change in procedure.</span><span class="pt">Defino o processo futuro: o que automatizar, o que reordenar e o que eliminar. Às vezes a resposta é um equipamento ou uma mudança de procedimento.</span></p></li>
+        <li><h3><span class="en">Implementation</span><span class="pt">Implementação</span></h3><p><span class="en">I deliver the solution: automated workflows, AI agent orchestration, systems integration and custom software.</span><span class="pt">Entrego a solução: workflows automatizados, orquestração de agentes de IA, integração de sistemas e software sob medida.</span></p></li>
+      </ol>
+      <div class="flow">
+        <span class="on"><span class="en">Process automation</span><span class="pt">Automação de processos</span></span>
+        <span class="on"><span class="en">AI agent orchestration</span><span class="pt">Orquestração de agentes de IA</span></span>
+        <span><span class="en">Intelligent workflows</span><span class="pt">Workflows inteligentes</span></span>
+        <span><span class="en">Systems integration</span><span class="pt">Integração de sistemas</span></span>
+        <span><span class="en">Custom software</span><span class="pt">Software sob medida</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="factory">
+    <div class="wrap">
+      <h2><span class="en">A software factory built on AI agents</span><span class="pt">Uma software factory com agentes de IA</span></h2>
+      <div>
+        <p><span class="en">I automated a company's operations. Together with the team, we built a <strong>software factory on AI agents</strong>: a development pipeline where specialized agents carry out stages of the software lifecycle, with people overseeing and making the calls.</span><span class="pt">Automatizei a operação de uma empresa. Junto com o time, montamos uma <strong>software factory com agentes de IA</strong>: uma esteira de desenvolvimento em que agentes especializados executam etapas do ciclo de vida do software, com pessoas na supervisão e nas decisões.</span></p>
+        <p><span class="en">It was planned for more than six months and became possible with how far AI agents have come.</span><span class="pt">O projeto foi planejado ao longo de mais de seis meses e ficou possível com o nível que os agentes de IA alcançaram.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="projects" id="problemas">
+    <div class="wrap">
+      <h2><span class="en">Problems I've solved</span><span class="pt">Problemas que já resolvi</span></h2>
+      <p class="intro"><span class="en">Most of my client work is under NDA. The cases I can show came from people around me: one specific problem, solved with a system built for that case.</span><span class="pt">A maior parte do meu trabalho com clientes está sob NDA. Os casos que posso mostrar vieram de pessoas à minha volta: um problema específico, resolvido com um sistema feito para aquele caso.</span></p>
+      <div class="grid">
+        <article class="card">
+          <span class="for"><span class="en">Fitness</span><span class="pt">Fitness</span></span>
+          <h3><span class="en">A personal trainer had to remember every student's exercises and loads.</span><span class="pt">Uma personal trainer precisava lembrar os exercícios e as cargas de cada aluno.</span></h3>
+          <p><span class="en">Now students, workouts, loads and schedule live in one app, on phone, tablet and computer.</span><span class="pt">Agora alunos, treinos, cargas e agenda ficam em um só app, no celular, no tablet e no computador.</span></p>
+        </article>
+        <article class="card">
+          <span class="for"><span class="en">Live shows</span><span class="pt">Espetáculos ao vivo</span></span>
+          <h3><span class="en">A live show needed one place to be run from.</span><span class="pt">Um espetáculo ao vivo precisava de um só ponto de comando.</span></h3>
+          <p><span class="en">A desktop app now centralizes the direction of the show: running order, audio and every moment, organized and configurable.</span><span class="pt">Um app de desktop agora centraliza a condução do espetáculo: ordem, áudio e cada momento, de forma organizada e configurável.</span></p>
+        </article>
+        <article class="card">
+          <span class="for"><span class="en">Diagnostic imaging</span><span class="pt">Diagnóstico por imagem</span></span>
+          <h3><span class="en">X-ray images went straight from the machine to the clinic's PACS, with no chance to check or fix them.</span><span class="pt">As imagens de raio-x iam direto da máquina para o PACS da clínica, sem chance de conferir ou corrigir.</span></h3>
+          <p><span class="en">A service now sits between the X-ray machine and the PACS, the clinic's image system: it intercepts, analyzes and corrects each image on the way.</span><span class="pt">Um serviço agora fica entre o aparelho de raio-x e o PACS, o sistema de imagens da clínica: intercepta, analisa e corrige cada imagem no caminho.</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contato">
+  <div class="wrap">
+    <div>
+      <h2><span class="en">Is a process eating too much of your team's time?</span><span class="pt">Algum processo consome tempo demais da sua equipe?</span></h2>
+      <p><span class="en">Tell me how it works today.</span><span class="pt">Me conta como ele funciona hoje.</span></p>
+    </div>
+    <div class="contact">
+      <a class="main" href="mailto:contato@yungh.com.br"><span class="en">Email me</span><span class="pt">Mandar e-mail</span></a>
+      <a href="https://wa.me/5515997176645" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <p class="legal">© Yungh Labs · Systems, software &amp; AI</p>
+  </div>
+</footer>
+<script>
+{
+  const root=document.documentElement,btn=document.getElementById('lang');
+  const set=l=>{root.dataset.lang=l;root.lang=l==='pt'?'pt-BR':'en'};
+  let saved=null;try{saved=localStorage.getItem('yl-lang')}catch(e){}
+  set(saved||((navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en'));
+  btn.addEventListener('click',()=>{const l=root.dataset.lang==='pt'?'en':'pt';set(l);try{localStorage.setItem('yl-lang',l)}catch(e){}});
+}
+</script>
+</body>
 </html>
