@@ -332,7 +332,7 @@ main{max-width:none;margin:0;padding:8px 10px 0;flex:1;min-height:0;width:100%}
 .vc{left:calc(50% + var(--av,60px) * .24);top:-4px}
 .seat .hb{left:auto;right:calc(50% + var(--av,60px) * .2);top:-4px}
 .zz{left:auto;right:calc(50% + var(--av,60px) * .3)}
-.mid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:calc(100% - 2 * (8% + var(--av,60px) * 1.15));max-width:420px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2;text-align:center;color:#fff}
+.mid{position:absolute;left:50%;top:8px;transform:translateX(-50%);justify-content:center;overflow:visible;width:calc(100% - 2 * (8% + var(--av,60px) * 1.15));max-width:420px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2;text-align:center;color:#fff}
 .mid .story{all:unset;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
 .mid .pot{position:static;transform:none;width:100%;gap:6px}
 .mid .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -1038,11 +1038,13 @@ function critMood(){
 function layoutSeats(){
   const tb=$('#table');if(!tb)return;const W=tb.clientWidth,H=tb.clientHeight;if(!W||!H)return;
   const n=Math.max(1,P.length);
-  const av=Math.round(Math.max(38,Math.min(124,Math.min(W/(n<=2?3.2:n<=4?4.6:n<=6?5.6:n<=9?7:8.6),H/(n<=4?3.4:n<=8?4.6:5.6)))));
+  const av=Math.round(Math.max(38,Math.min(124,Math.min(W/(n<=2?3.2:n<=4?4.6:n<=6?5.6:n<=9?7:8.6),H/(n<=4?3.6:n<=8?5:6)))));
   tb.style.setProperty('--av',av+'px');
-  tb.style.setProperty('--crit',Math.round(Math.max(64,Math.min(190,Math.min(W*.3,H*.27))))+'px');
-  tb.classList.toggle('tight',H<330);
   const lx=Math.max(av*.75,W*.08),rx=W-lx,ty=Math.max(av*.95,H*.16),by=H-Math.max(av*.95,H*.13);
+  const midTop=8,midH=Math.max(120,by-av*.75-midTop),md=$('.mid');
+  if(md){md.style.top=midTop+'px';md.style.height=midH+'px'}
+  tb.style.setProperty('--crit',Math.round(Math.max(56,Math.min(180,Math.min(W*.3,midH*.42))))+'px');
+  tb.classList.toggle('tight',midH<300);
   const s1=by-ty,s2=rx-lx,L=2*s1+s2,others=P.filter(p=>p.id!=='me'),me=P.find(p=>p.id==='me');
   const half=Math.floor(others.length/2),order=[...others.slice(0,half),...(me?[me]:[]),...others.slice(half)];
   const step=Math.min(av*1.75,L/n),mid=s1+s2/2;
