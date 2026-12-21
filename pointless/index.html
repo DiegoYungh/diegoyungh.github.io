@@ -408,11 +408,11 @@ function shakeMe(){document.body.classList.remove('shake');void document.body.of
 /* ---------- live room (Supabase Realtime: broadcast + presence, nothing stored) ---------- */
 let ch=null,Rm=null,net='connecting',people=[],lastRoomAt=0,missed=[],seatKey='';
 let mine={vote:null,def:null};
-let myId=store.get('id');if(!myId||typeof myId!=='string'){myId=Math.random().toString(36).slice(2,10);store.set('id',myId)}
+let myId=null;try{myId=sessionStorage.getItem('pointless_id')}catch(e){}if(!myId){myId=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('pointless_id',myId)}catch(e){}}
 let prof=store.get('prof');
 const idIn=x=>x===myId?'me':x,idOut=x=>x==='me'?myId:x;
 const defaultRoom=()=>({v:0,by:'',deck:'fib',custom:'1, 2, 3, 5, 8, 13, ?',gap:3,stories:clone(STORIES).map(({f,sp,...s})=>s),story:0,done:{},round:1,revealed:false});
-const meta=()=>({name:prof?.name||'?',role:prof?.role||'',acc:prof?.acc||'cap',color:prof?.color||'#7c5cff',joined:prof?.joined||0,away:document.hidden,vote:mine.vote,def:mine.def});
+const meta=()=>({name:prof?.name||'…',role:prof?.role||'',acc:prof?.acc||'cap',color:prof?.color||'#7c5cff',joined:prof?.joined||0,away:document.hidden,vote:mine.vote,def:mine.def});
 function track(){if(ch&&net==='live')try{ch.track(meta())}catch(e){}}
 function bcast(event,payload){if(!ch)return;try{const r=ch.send({type:'broadcast',event,payload});r&&r.catch&&r.catch(()=>{})}catch(e){}}
 function setNet(s){const was=net;net=s;renderTop();if(s==='off'&&was==='live')toast(t('lostConn'))}
@@ -565,7 +565,7 @@ function renderPot(){
   const n=P.filter(p=>R.votes[p.id]!=null).length;
   if(!R.revealed){
     const lazy=P.filter(p=>p.id!=='me'&&R.votes[p.id]==null).length;
-    if(ONLINE&&P.length<2){pot.innerHTML=`<p class="cnt">${t('alone')}</p><button class="btn sun" id="bInv2">${t('invite')}</button>`;$('#bInv2').onclick=openInvite}
+    if(ONLINE&&P.length<2){pot.innerHTML=`<p class="cnt">${t('alone')}</p><button class="btn sun" id="bInv2">${t('invite')}</button>${n?`<button class="btn ghost" id="bReveal" style="color:#fff;border-color:rgba(255,255,255,.4)">${t('reveal')}</button>`:''}`;$('#bInv2').onclick=openInvite;$('#bReveal')&&($('#bReveal').onclick=act.reveal)}
     else{pot.innerHTML=`<p class="cnt">${t('voted',n,P.length)}</p><button class="btn sun big" id="bReveal" ${n?'':'disabled'}>${t('reveal')}</button><p class="cnt">${t('hint')}</p>`;$('#bReveal').onclick=act.reveal}
     acts.innerHTML=n&&lazy?`<button class="btn ghost" id="bNudgeAll">${t('nudgeAll')}</button>`:'';
     $('#bNudgeAll')&&($('#bNudgeAll').onclick=()=>P.filter(p=>p.id!=='me'&&R.votes[p.id]==null).forEach((p,k)=>setTimeout(()=>nudge('me',p.id),k*250)));
