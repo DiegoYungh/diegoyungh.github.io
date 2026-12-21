@@ -5,6 +5,10 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pointless: planning poker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e6f68">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="claude:search" content="A clickable prototype of a playful planning poker room for software teams, with a felt poker table, story card, configurable decks and bot players. People vote with cards, throw emojis at each other, doodle on the screen and nudge someone who is away, and when votes diverge the outliers are called to justify them. It also includes a style guide with colors, fonts and components. Similar to Scrum poker or estimation poker apps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -321,6 +325,11 @@ input[type=search]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);ba
 <canvas id="ink"></canvas>
 <div id="fx"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="realtime.js"></script>
+<script src="storage.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<!-- app:start -->
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -331,10 +340,14 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ---------- mode: bot demo or live room ---------- */
 const Q=new URLSearchParams(location.search);
-const ONLINE=!Q.has('demo')&&(Q.has('online')||/(^|\.)yunghlabs\.com\.br$|\.github\.io$/.test(location.hostname));
+const CFG=window.POINTLESS_CONFIG||{};
+const liveHost=h=>CFG.liveHosts?CFG.liveHosts.some(x=>x[0]==='.'?h.endsWith(x):h===x):/(^|\.)yunghlabs\.com\.br$|\.github\.io$/.test(h);
+const ONLINE=!Q.has('demo')&&(Q.has('online')||Q.get('rt')==='local'||liveHost(location.hostname));
 const ROOM=((Q.get('room')||'main').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24))||'main';
-const SB_URL='https://rjrgiqntoxhmjluoioev.supabase.co',SB_KEY='sb_publishable_rx0WCjg-bJnwcjpgyve0yg_JcxQKcba';
-const store={get(k){try{return JSON.parse(localStorage.getItem('pointless_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('pointless_'+k,JSON.stringify(v))}catch(e){}}};
+/* realtime + storage live behind small interfaces (realtime.js, storage.js), chosen in config.js */
+const RT_CFG=Q.get('rt')==='local'?{provider:'local'}:(CFG.realtime||{provider:'supabase',url:'https://rjrgiqntoxhmjluoioev.supabase.co',key:'sb_publishable_rx0WCjg-bJnwcjpgyve0yg_JcxQKcba',lib:'supabase.js'});
+const ST=(()=>{try{return window.PointlessStorage?PointlessStorage.create(CFG.storage):null}catch(e){return null}})();
+const store=ST?ST.prefs:{get(k){try{return JSON.parse(localStorage.getItem('pointless_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('pointless_'+k,JSON.stringify(v))}catch(e){}}};
 
 const T={en:{
 room:'Coffee Squad room',roomLbl:'Room “{a}”',deck:'Room',pen:'Doodle',sound:'Sound',guide:'Style guide',back:'Back to the room',stories:'Stories',
@@ -467,8 +480,8 @@ const okBlob=d=>typeof d==='string'&&d.length<262000&&/^data:(audio\/wav|image\/
 const blobs=new Map(),pending=new Map(),sentAt=new Map(),buffers=new Map();
 let dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open('pointless',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
-async function idbGet(k){const d=await db();if(!d)return null;return new Promise(r=>{try{const q=d.transaction('b').objectStore('b').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
-async function idbSet(k,v){const d=await db();if(!d)return;try{d.transaction('b','readwrite').objectStore('b').put(v,k)}catch(e){}}
+async function idbGet(k){if(ST)return ST.blobs.get(k);const d=await db();if(!d)return null;return new Promise(r=>{try{const q=d.transaction('b').objectStore('b').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function idbSet(k,v){if(ST)return ST.blobs.put(k,v);const d=await db();if(!d)return;try{d.transaction('b','readwrite').objectStore('b').put(v,k)}catch(e){}}
 function putBlob(d){const h=hash(d);blobs.set(h,d);idbSet(h,d);return h}
 function want(h){
   if(!okHash(h)||blobs.has(h))return;const now=Date.now();if(now-(pending.get(h)||0)<8000)return;pending.set(h,now);
@@ -608,26 +621,37 @@ const hostHere=()=>!Rm||!Rm.owner||Rm.owner===myId||P.some(p=>idOut(p.id)===Rm.o
 const defaultRoom=()=>({v:0,by:'',owner:ONLINE?'':'me',deck:'fib',custom:'1, 2, 3, 5, 8, 13, ?',gap:3,stories:clone(STORIES).map(s=>{if(ONLINE){delete s.f;delete s.sp}return s}),story:0,done:{},round:1,revealed:false,arena:'felt',emos:EMO_DEF.slice(),sounds:{},giphy:ONLINE?'':(store.get('giphy')||''),battle:null});
 const meta=()=>({name:prof?.name||'…',role:prof?.role||'',acc:prof?.acc||'cap',color:prof?.color||'#7c5cff',av:prof?.av||'',avk:prof?.avk||'',joined:prof?.joined||0,away:document.hidden,vote:mine.vote});
 function track(){if(ch&&net==='live')try{ch.track(meta())}catch(e){}}
-function bcast(event,payload){if(!ch)return;try{const r=ch.send({type:'broadcast',event,payload});r&&r.catch&&r.catch(()=>{})}catch(e){}}
+function bcast(event,payload){if(!ch)return;try{ch.send(event,payload)}catch(e){}}
 function setNet(s){const was=net;net=s;renderTop();if(s==='off'&&was==='live')toast(t('lostConn'))}
 function connect(){
-  if(ch||!window.supabase)return;
-  const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:20}}});
-  ch=sb.channel('pointless-'+ROOM,{config:{broadcast:{self:false},presence:{key:myId}}});
-  ch.on('presence',{event:'sync'},onPresence);
-  ch.on('broadcast',{event:'room'},({payload})=>{lastRoomAt=Date.now();applyRoom(payload)});
-  ch.on('broadcast',{event:'syncq'},()=>{if(!Rm.v)return;const asked=Date.now();setTimeout(()=>{if(lastRoomAt>asked)return;lastRoomAt=Date.now();bcast('room',Rm)},rand(40,500))});
-  ch.on('broadcast',{event:'fx'},({payload})=>onFx(payload));
-  ch.on('broadcast',{event:'blobq'},({payload})=>{const h=payload&&payload.h;if(!okHash(h)||!blobs.has(h))return;const asked=Date.now();setTimeout(()=>{if((sentAt.get(h)||0)>asked)return;sentAt.set(h,Date.now());bcast('blob',{h,d:blobs.get(h)})},rand(30,600))});
-  ch.on('broadcast',{event:'blob'},({payload})=>{const h=payload&&payload.h,d=payload&&payload.d;if(!okHash(h))return;sentAt.set(h,Date.now());if(blobs.has(h)||!okBlob(d)||hash(d)!==h)return;idbSet(h,d);gotBlob(h,d)});
-  ch.subscribe(st=>{
-    if(st==='SUBSCRIBED'){setNet('live');track();bcast('syncq',{});setTimeout(()=>{if(!Rm.owner)pushRoom(r=>{r.owner=myId})},1600)}
-    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')setNet('off');
+  if(ch)return;
+  try{ch=PointlessRealtime.create(RT_CFG,{room:ROOM,id:myId})}catch(e){setNet('off');return}
+  ch.connect({
+    status:st=>{if(st==='live'){setNet('live');track();bcast('syncq',{});setTimeout(claimRoom,1600)}else setNet('off')},
+    presence:onPresence,
+    event:onNet,
   });
 }
-function onPresence(){
-  const st=ch.presenceState(),list=[];
-  for(const [k,metas] of Object.entries(st)){const m=metas&&metas[metas.length-1];if(!m||typeof m!=='object'||!m.name)continue;list.push({...m,id:idIn(String(k).slice(0,40))})}
+function onNet(event,payload){
+  if(event==='room'){lastRoomAt=Date.now();applyRoom(payload)}
+  else if(event==='syncq'){if(!Rm.v)return;const asked=Date.now();setTimeout(()=>{if(lastRoomAt>asked)return;lastRoomAt=Date.now();bcast('room',Rm)},rand(40,500))}
+  else if(event==='fx')onFx(payload);
+  else if(event==='blobq'){const h=payload&&payload.h;if(!okHash(h)||!blobs.has(h))return;const asked=Date.now();setTimeout(()=>{if((sentAt.get(h)||0)>asked)return;sentAt.set(h,Date.now());bcast('blob',{h,d:blobs.get(h)})},rand(30,600))}
+  else if(event==='blob'){const h=payload&&payload.h,d=payload&&payload.d;if(!okHash(h))return;sentAt.set(h,Date.now());if(blobs.has(h)||!okBlob(d)||hash(d)!==h)return;idbSet(h,d);gotBlob(h,d)}
+}
+/* first one in an empty room becomes host; with a storage backend, the last saved room comes back */
+function claimRoom(){
+  if(Rm.owner)return;
+  const fresh=!Rm.v;
+  const go=saved=>{if(Rm.owner)return;pushRoom(r=>{if(saved&&typeof saved==='object'&&fresh&&!Rm.v){const c=cleanRoom(saved);['deck','custom','gap','stories','story','done','arena','emos','sounds'].forEach(k=>{r[k]=c[k]})}r.owner=myId})};
+  if(fresh&&ST)ST.rooms.load(ROOM).then(go,()=>go(null));else go(null);
+}
+let saveT=0;
+function saveRoomSoon(){if(!ST||!ONLINE||!isHost())return;clearTimeout(saveT);saveT=setTimeout(()=>{if(!isHost())return;const o=clone(Rm);delete o.battle;delete o.giphy;delete o.v;delete o.by;ST.rooms.save(ROOM,o)},1500)}
+function recordEstimate(v){if(!ST||!ONLINE)return;const i=Rm.story,s=Rm.stories[i];if(!s)return;ST.rooms.estimate(ROOM,{storyId:s.id,title:typeof s.title==='string'?s.title:(s.title&&s.title.en)||'',index:i,value:String(v),round:Rm.round,at:new Date().toISOString(),by:myId})}
+function onPresence(raw){
+  const list=[];
+  for(const e of raw||[]){const m=e&&e.meta;if(!m||typeof m!=='object'||!m.name)continue;list.push({...m,id:idIn(String(e.id).slice(0,40))})}
   people=list;buildPlayers();
 }
 function buildPlayers(){
@@ -699,7 +723,7 @@ let keyTried='';
 function autoKey(){const k=store.get('giphy');if(ONLINE&&isHost()&&!Rm.giphy&&k&&keyTried!==ROOM){keyTried=ROOM;setTimeout(()=>{if(isHost()&&!Rm.giphy)act.giphy(k)},300)}}
 function pushRoom(change){
   const next=clone(Rm);change(next);next.v=(Rm.v||0)+1;next.by=myId;
-  lastRoomAt=Date.now();if(ONLINE)bcast('room',next);applyRoom(next);
+  lastRoomAt=Date.now();if(ONLINE)bcast('room',next);applyRoom(next);saveRoomSoon();
 }
 const nextRound=r=>{r.round++;r.revealed=false;r.battle=null};
 function localRound(){
@@ -743,7 +767,7 @@ const act={
   },
   reveal(){if(!hostOnly())return;if(!Object.keys(R.votes).length){toast(t('noVotes'));return}pushRoom(r=>{r.revealed=true})},
   revote(){if(!hostOnly())return;sfx.pop();pushRoom(nextRound)},
-  accept(v){if(!hostOnly()||v==null)return;sfx.yay();toast(t('nextOk',v));pushRoom(r=>{r.done[r.story]=v;r.story=Math.min(r.stories.length,r.story+1);nextRound(r)})},
+  accept(v){if(!hostOnly()||v==null)return;recordEstimate(v);sfx.yay();toast(t('nextOk',v));pushRoom(r=>{r.done[r.story]=v;r.story=Math.min(r.stories.length,r.story+1);nextRound(r)})},
   deck(k){if(hostOnly())pushRoom(r=>{r.deck=k;nextRound(r)})},
   custom(v){if(hostOnly())pushRoom(r=>{r.custom=v;nextRound(r)})},
   gap(g){if(hostOnly())pushRoom(r=>{r.gap=g})},
@@ -1212,11 +1236,7 @@ function openProfile(first,draft){
       $('#pfGo').onclick=go;$('#pfName').onkeydown=e=>{if(e.key==='Enter')go()};
     },first);
 }
-function loadLib(){
-  if(window.supabase){connect();return}
-  if($('#sblib'))return;
-  const s=document.createElement('script');s.id='sblib';s.src='supabase.js';s.onload=connect;s.onerror=()=>setNet('off');document.head.append(s);
-}
+function loadLib(){connect()}
 
 /* ---------- style guide ---------- */
 const G=(pt,en)=>S.lang==='pt'?pt:en;
@@ -1302,5 +1322,6 @@ function start(){
 start();
 }
 </script>
+<!-- app:end -->
 </body>
 </html>
