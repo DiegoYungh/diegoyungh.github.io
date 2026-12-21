@@ -130,7 +130,7 @@ textarea{min-height:76px;resize:vertical}
 .bar.o .tr i{background:var(--coral)}
 .bar .tr span{position:relative;display:block;padding:5px 10px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hand{grid-area:hand;position:sticky;bottom:0;z-index:20;background:var(--bg);padding:8px 0 max(10px,env(safe-area-inset-bottom));border-top:2px solid var(--line)}
-@media(min-width:1000px){.hand{position:static;border-top:0}}
+@media(min-width:1000px){.hand{bottom:0;box-shadow:0 -10px 18px -12px rgba(0,0,0,.18)}}
 .hl{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--mut)}
 .cards{display:flex;gap:8px;overflow-x:auto;padding:12px 4px 6px;scroll-snap-type:x proximity}
 .pc{flex:none;scroll-snap-align:start;width:58px;height:82px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font:700 26px/1 var(--disp);display:grid;place-items:center;box-shadow:0 3px 0 var(--line);transition:transform .15s,background .15s}
@@ -291,6 +291,18 @@ input[type=range]{width:100%;accent-color:var(--felt)}
 .powered{font-size:11px;color:var(--mut);text-align:right;margin:6px 0 0}
 details.paste{margin-top:12px}details.paste summary{cursor:pointer;font-weight:600;font-size:14px;padding:8px 0}
 input[type=search]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+/* round 5 polish */
+.hand.done .cards{display:none}
+.hand.done .hl{margin:6px 0 2px;color:var(--ink);font-weight:700}
+.seat .hb{position:absolute;top:-6px;left:calc(50% - 44px);margin:0;z-index:2}
+.btn.pulse:not(:disabled){animation:glow 1.2s ease-in-out infinite}
+.pot .flipping{font:700 22px/1.2 var(--disp);color:#fff;animation:dot .8s ease-in-out infinite}
+@media(max-width:999px){
+  .cards{gap:6px;padding:12px 0 4px;overflow-x:auto;scrollbar-width:none}
+  .cards::-webkit-scrollbar{display:none}
+  .pc{width:clamp(36px,calc((100vw - 32px - (var(--n,10) - 1) * 6px) / var(--n,10)),58px);height:auto;aspect-ratio:5/7;font-size:clamp(16px,4.6vw,26px);border-radius:10px}
+}
+@media(max-width:600px){.seat .hb{left:calc(50% - 36px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
 </style>
 </head>
@@ -351,7 +363,7 @@ const store=ST?ST.prefs:{get(k){try{return JSON.parse(localStorage.getItem('poin
 
 const T={en:{
 room:'Coffee Squad room',roomLbl:'Room “{a}”',deck:'Room',pen:'Doodle',sound:'Sound',guide:'Style guide',back:'Back to the room',stories:'Stories',
-storyOf:'Story {a} of {b}',voted:'{a} of {b} voted',reveal:'Reveal cards',yourHand:'Your card (tap again to take it back)',
+storyOf:'Story {a} of {b}',voted:'{a} of {b} voted',reveal:'Reveal cards',yourHand:'Your card (tap again to take it back)',pickCard:'Pick your card',handDone:'Cards are on the table.',waitOn:'Waiting on {a}',allIn:'Everyone voted. Reveal!',flipping:'Revealing…',andMore:'+{a}',yourTurnT:'Your turn to argue!',
 suggest:'Table suggestion',avg:'Average',cons:'agreement',revote:'Vote again',accept:'Settle on {a}',
 consensus:'Consensus! Everyone voted {a}.',dist:'How the table voted',aim:'Aim at {a}',close:'Close',nudge:'Nudge',
 afk:'AFK for 12 min. Nudge twice to wake him up.',awayNow:'Away from the screen right now. A nudge buzzes when they come back.',
@@ -386,7 +398,7 @@ say:'Say',sayTitle:'Say something',sayPh:'Short message',send:'Send',chat:'Chat'
 arenas:{felt:'Classic felt',field:'Stadium lawn',lava:'Lava crater',ice:'Glacier',city:'Night rooftop'}
 },pt:{
 room:'Sala da Squad Café',roomLbl:'Sala “{a}”',deck:'Sala',pen:'Rabiscar',sound:'Som',guide:'Guia de estilo',back:'Voltar à sala',stories:'Histórias',
-storyOf:'História {a} de {b}',voted:'{a} de {b} votaram',reveal:'Revelar cartas',yourHand:'Sua carta (toque de novo para tirar)',
+storyOf:'História {a} de {b}',voted:'{a} de {b} votaram',reveal:'Revelar cartas',yourHand:'Sua carta (toque de novo para tirar)',pickCard:'Escolha sua carta',handDone:'As cartas estão na mesa.',waitOn:'Esperando {a}',allIn:'Todo mundo votou. Revele!',flipping:'Revelando…',andMore:'+{a}',yourTurnT:'Sua vez de argumentar!',
 suggest:'Sugestão da mesa',avg:'Média',cons:'concordância',revote:'Votar de novo',accept:'Fechar em {a}',
 consensus:'Consenso! Todo mundo votou {a}.',dist:'Como a mesa votou',aim:'Mirar em {a}',close:'Fechar',nudge:'Chamar atenção',
 afk:'AFK há 12 min. Cutuque duas vezes para acordar.',awayNow:'Fora da tela agora. A cutucada vibra quando a pessoa voltar.',
@@ -556,7 +568,7 @@ const later=(ms,fn)=>{TM.push(setTimeout(fn,ms))};
 const clearTimers=()=>{TM.forEach(clearTimeout);TM=[]};
 let toastT;
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2800)}
-function say(id,text,ms){const el=seatEl(id);if(!el)return;el.querySelector('.bubble')?.remove();const b=document.createElement('span');b.className='bubble';b.textContent=text;el.append(b);setTimeout(()=>b.remove(),ms||3400)}
+function say(id,text,ms,nolog){if(!ONLINE&&id!=='me'&&!nolog&&typeof addChat==='function')addChat(id,{t:String(text)});const el=seatEl(id);if(!el)return;el.querySelector('.bubble')?.remove();const b=document.createElement('span');b.className='bubble';b.textContent=text;el.append(b);setTimeout(()=>b.remove(),ms||3400)}
 const gifOk=u=>typeof u==='string'&&u.length<400&&/^https:\/\/(media\d?\.giphy\.com|i\.giphy\.com|media\.tenor\.com|c\.tenor\.com)\/[A-Za-z0-9_.\/%-]+$/.test(u)&&!/\.\./.test(u);
 function gifFromLink(s){s=String(s||'').trim();const g=s.match(/^https:\/\/giphy\.com\/(?:gifs|stickers)\/(?:[^\/?#]*-)?([A-Za-z0-9]+)\/?(?:[?#].*)?$/);if(g)return 'https://media.giphy.com/media/'+g[1]+'/giphy.gif';return gifOk(s)?s:null}
 function sayGif(id,u){const el=seatEl(id);if(!el)return;el.querySelector('.bubble')?.remove();const b=document.createElement('span');b.className='bubble gif';const i=document.createElement('img');i.alt='GIF';i.referrerPolicy='no-referrer';i.src=u;b.append(i);el.append(b);setTimeout(()=>b.remove(),6000)}
@@ -579,7 +591,7 @@ function renderChat(scroll){
 }
 function setChatOpen(on){dockSize();chatOpen=on;$('#chat').classList.toggle('open',on);$('#bChat').setAttribute('aria-expanded',on);if(on){unread=0;renderChat(true)}}
 function sendSay(text){const n=Date.now();if(n-lastSay<700)return;lastSay=n;text=String(text).trim().slice(0,80);if(!text)return;sfx.pop();say('me',text,4500);sendFx({k:'say',t:text});addChat('me',{t:text});
-  if(!ONLINE&&Math.random()<.6){const b=pick(P.filter(p=>p.id!=='me'&&!p.afk));b&&later(rand(900,1800),()=>{const l=pick(L(LINES.hit));say(b.id,l);addChat(b.id,{t:l})})}}
+  if(!ONLINE&&Math.random()<.6){const b=pick(P.filter(p=>p.id!=='me'&&!p.afk));b&&later(rand(900,1800),()=>{say(b.id,pick(L(LINES.hit)))})}}
 function sendGif(u){const n=Date.now();if(n-lastSay<700)return;lastSay=n;if(!gifOk(u)){toast(t('gifBad'));return}sfx.pop();sayGif('me',u);sendFx({k:'gif',u});addChat('me',{u});closeSheet()}
 function gifUrls(j){return(j&&j.data||[]).map(g=>g&&g.images&&g.images.fixed_height_small&&g.images.fixed_height_small.url).map(u=>u&&u.split('?')[0]).filter(gifOk)}
 function saveGiphy(v){v=String(v||'').trim();if(!/^[A-Za-z0-9]{8,64}$/.test(v)){toast(t('keyBad'));return false}store.set('giphy',v);if(ONLINE)act.giphy(v);else{Rm.giphy=v}toast(t('keySaved'));return true}
@@ -805,6 +817,7 @@ function battleChanged(pb,nb){
   const fresh=nb.log.slice(pb.log.length);
   fresh.forEach((x,k)=>later(80+k*500,()=>{playCard(nb.sides[x.s].v);const el=$('#ft-'+otherSide(x.s));if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}
     const fx=$('#ft-'+otherSide(x.s)+' .dmg');if(fx){fx.textContent='−'+x.d;fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on')}}));
+  if(!nb.end&&pb.turn!==nb.turn&&sideOf(nb,myId)===nb.turn)later(700,()=>{toast(t('yourTurnT'));vib([40,30,40]);const a=$('#after');!matchMedia('(min-width:1000px)').matches&&a&&a.scrollIntoView&&a.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})});
   if(nb.end&&!pb.end){
     const my=sideOf(nb,myId);
     if(nb.end.w&&my===nb.end.w)later(500,()=>{sfx.yay();confetti()});else if(nb.end.w)later(500,sfx.wah);
@@ -816,8 +829,8 @@ function botBattle(){
   const side=b.turn,ids=b.sides[side].ids.filter(id=>id!=='me');if(!ids.length||b.sides[side].ids.includes('me'))return;
   const id=pick(ids);
   later(rand(2600,4200),()=>{const c=curBattle();if(!c||c.end||c.turn!==side)return;
-    if(c.sides[side].hp<40&&Math.random()<.5){say(id,t('botAgree'));concedeAs(id)}
-    else{const line=pick(L(LINES[side]));say(id,line,3000);attackAs(id,line)}});
+    if(c.sides[side].hp<40&&Math.random()<.5){say(id,t('botAgree'),0,1);concedeAs(id)}
+    else{const line=pick(L(LINES[side]));say(id,line,3000,1);attackAs(id,line)}});
 }
 function hpCls(h){return h<30?'low':h<60?'mid':''}
 function renderBattle(b){
@@ -853,7 +866,7 @@ function renderTop(){
   ['bDeck','bPen','bSound'].forEach(i=>$('#'+i).setAttribute('aria-label',t({bDeck:'deck',bPen:'pen',bSound:'sound'}[i])));
   $('#bSound').setAttribute('aria-pressed',S.sound);
   $('#snd').style.display=S.sound?'':'none';
-  $('#handLbl').textContent=t('yourHand');$('#chatLbl').textContent=t('chat');$('#chatTitle').textContent=t('chat');$('#chatIn').placeholder=t('chatPh');$('#chatIn').setAttribute('aria-label',t('chatPh'));$('#bSend').textContent=t('send');$('#bGif').setAttribute('aria-label',t('gifs'));$('#bChat').setAttribute('aria-label',t('chat'));renderChat();
+  $('#chatLbl').textContent=t('chat');$('#chatTitle').textContent=t('chat');$('#chatIn').placeholder=t('chatPh');$('#chatIn').setAttribute('aria-label',t('chatPh'));$('#bSend').textContent=t('send');$('#bGif').setAttribute('aria-label',t('gifs'));$('#bChat').setAttribute('aria-label',t('chat'));renderChat();
   $('#foot').innerHTML=ONLINE?`${esc(t('sampleLive'))} <a href="?demo">${esc(t('demoLink'))}</a>`:esc(t('sample'))+(Q.has('demo')?` <a href="./">${esc(t('liveLink'))}</a>`:'');
 }
 function renderStory(){
@@ -895,14 +908,14 @@ function renderPot(){
     const lazy=P.filter(p=>p.id!=='me'&&R.votes[p.id]==null).length;
     const take=!hostHere()?`<button class="btn sun" id="bTake">${t('takeOver')}</button>`:'';
     if(ONLINE&&P.length<2)pot.innerHTML=`<p class="cnt">${t('alone')}</p><button class="btn sun" id="bInv2">${t('invite')}</button>${n&&host?`<button class="btn ghost light" id="bReveal">${t('reveal')}</button>`:''}`;
-    else if(host)pot.innerHTML=`<p class="cnt">${t('voted',n,P.length)}</p><button class="btn sun big" id="bReveal" ${n?'':'disabled'}>${t('reveal')}</button><p class="cnt">${t('hint')}</p>`;
-    else pot.innerHTML=`<p class="cnt">${t('voted',n,P.length)}</p>${take?`<p class="cnt">${t('hostGone')}</p>${take}`:hostName?`<p class="cnt">${esc(t('waitHost',hostName))}</p>`:''}`;
+    else if(host)pot.innerHTML=`<p class="cnt">${t('voted',n,P.length)}</p><button class="btn sun big ${n&&n===P.length?'pulse':''}" id="bReveal" ${n?'':'disabled'}>${t('reveal')}</button><p class="cnt">${n===P.length?t('allIn'):esc(waitOn())}</p>`;
+    else pot.innerHTML=`<p class="cnt">${t('voted',n,P.length)}</p>${take?`<p class="cnt">${t('hostGone')}</p>${take}`:n<P.length?`<p class="cnt">${esc(waitOn())}</p>`:hostName?`<p class="cnt">${esc(t('waitHost',hostName))}</p>`:''}`;
     $('#bInv2')&&($('#bInv2').onclick=openInvite);$('#bReveal')&&($('#bReveal').onclick=act.reveal);$('#bTake')&&($('#bTake').onclick=act.takeOver);
     acts.innerHTML=n&&lazy?`<button class="btn ghost" id="bNudgeAll">${t('nudgeAll')}</button>`:'';
     $('#bNudgeAll')&&($('#bNudgeAll').onclick=()=>P.filter(p=>p.id!=='me'&&R.votes[p.id]==null).forEach((p,k)=>setTimeout(()=>nudge('me',p.id),k*250)));
     return;
   }
-  if(!R.after){pot.innerHTML=`<p class="cnt">…</p>`;acts.innerHTML='';return}
+  if(!R.after){pot.innerHTML=`<p class="cnt flipping">${t('flipping')}</p>`;acts.innerHTML='';return}
   const a=R.an,b=curBattle();
   if(!a.n){pot.innerHTML=`<p class="cnt">${t('pass')}</p>`}
   else pot.innerHTML=`<p class="lbl">${t('suggest')}</p><div class="big">${esc(a.sug)}</div><div class="meter" aria-hidden="true"><i style="width:${a.agree}%"></i></div><p class="cnt">${a.avg!=null?t('avg')+' '+fmt(a.avg)+' · ':''}${a.agree}% ${t('cons')}</p>`;
@@ -912,8 +925,11 @@ function renderPot(){
   $('#bRevote').onclick=act.revote;$('#bStop')&&($('#bStop').onclick=stopBattle);
   $('#bAccept')&&($('#bAccept').onclick=()=>act.accept(val));
 }
+function waitOn(){const w=P.filter(p=>R.votes[p.id]==null).map(p=>p.id==='me'?(S.lang==='pt'?'você':'you'):L(p.name));return t('waitOn',w.length>3?w.slice(0,3).join(', ')+' '+t('andMore',w.length-3):joinNames(w))}
 function renderHand(){
-  const cs=cards();
+  const cs=cards(),hd=$('.hand');
+  $('#handLbl').textContent=t(R.revealed?'handDone':R.votes.me!=null?'yourHand':'pickCard');
+  hd&&hd.classList.toggle('done',!!R.revealed);$('#hand').style.setProperty('--n',cs.length);dockSize();
   $('#hand').innerHTML=cs.map((c,i)=>`<button class="pc ${R.votes.me===i?'on':''}" data-i="${i}" ${R.revealed?'disabled':''} aria-pressed="${R.votes.me===i}">${esc(c)}</button>`).join('');
 }
 function renderAfter(){
