@@ -502,7 +502,7 @@ const store=ST?ST.prefs:{get(k){try{return JSON.parse(localStorage.getItem('poin
 const T={en:{
 room:'Coffee Squad room',demoRoom:'Demo room with bots',openStory:'Open story {a}',tapMore:'tap for details',allDoneHint:'Add more in Stories.',noDesc:'No description yet.',lastVote:'How it was estimated',editStory:'Edit this story',titleL:'Title',descL:'Description',prev:'Previous',next:'Next',voteThis:'Vote on this one',saved:'Saved',upNext:'Up next',history:'History',copyCsv:'Copy history as CSV',copied:'Copied to the clipboard',copyFail:'Could not copy here',noHist:'Settled stories show up here, with every vote and how the battle went.',seeAll:'See all',nothingNext:'Nothing else in the queue.',
 hKO:'{a} won the battle with {b}',hAgree:'{a} agreed, {b} won',hStop:'Battle stopped: {a} vs {b}',hHost:'Host picked after {a} vs {b}',hMoves:'{a} moves',hRounds:'{a} rounds',
-rooms:'Rooms',thisRoom:'You are in',person:'person here',people:'people here',roomGoLbl:'Create or join a room',newRoomPh:'e.g. team-falcon',create:'Go',roomHint:'Anyone who opens the same name joins the same room. The first one in is the host.',recent:'Your recent rooms',roomBad:'Use letters and numbers',
+rooms:'Rooms',thisRoom:'You are in',person:'person here',people:'people here',roomGoLbl:'Create or join a room',impTitle:'Import stories',impHint:'Paste a CSV exported from Azure DevOps (ID, Title, Description) or Jira (Issue key, Summary, Description), or one story per line like ABC-12 Title.',impPh:'ID,Title,Description',impFile:'Choose CSV file',impAdd:'Add stories',impFound:'Found {a}: {b}',impNone:'No stories found. Check that the file has a Title or Summary column.',impCap:'Only {a} fit in this room (60 max).',impDone:'Added {a} stories',impBig:'That file is over 2 MB',newRoomPh:'e.g. team-falcon',create:'Go',roomHint:'Anyone who opens the same name joins the same room. The first one in is the host.',recent:'Your recent rooms',roomBad:'Use letters and numbers',
 keyForget:'Remove my key',keyGone:'Your GIPHY key was removed from this browser',gifLimit:'Your GIPHY key hit its hourly limit. Try again later or paste a GIPHY link below.',
 roomLbl:'Room “{a}”',deck:'Room',pen:'Doodle',sound:'Sound',guide:'Style guide',back:'Back to the room',stories:'Stories',
 storyOf:'Story {a} of {b}',voted:'{a} of {b} voted',reveal:'Reveal cards',yourHand:'Your card (tap again to take it back)',pickCard:'Pick your card',handDone:'Cards are on the table.',waitOn:'Waiting on {a}',allIn:'Everyone voted. Reveal!',flipping:'Revealing…',andMore:'+{a}',yourTurnT:'Your turn to argue!',
@@ -958,6 +958,7 @@ const act={
   gap(g){if(hostOnly())pushRoom(r=>{r.gap=g})},
   story(i){if(hostOnly())pushRoom(r=>{r.story=i;nextRound(r)})},
   addStory(s){if(hostOnly())pushRoom(r=>{r.stories.push(s)})},
+  addStories(list){if(hostOnly())pushRoom(r=>{r.stories=r.stories.concat(list).slice(0,60)})},
   arena(a){if(hostOnly())pushRoom(r=>{r.arena=a})},
   emos(list){if(hostOnly())pushRoom(r=>{r.emos=list})},
   sound(label,h){if(hostOnly())pushRoom(r=>{if(h)r.sounds[label]=h;else delete r.sounds[label]})},
@@ -1581,17 +1582,46 @@ function openStories(tab){
   const next=S.stories.map((s,i)=>[s,i]).filter(([s,i])=>S.done[i]==null);
   openSheet(`<h3>${t('stories')}</h3><div class="tabs" role="tablist"><button role="tab" class="chip" id="tN" aria-pressed="${tab==='next'}">${t('upNext')} (${next.length})</button><button role="tab" class="chip" id="tH" aria-pressed="${tab==='hist'}">${t('history')} (${hist.length})</button></div>
     ${tab==='next'?(next.length?`<ul class="slist">${next.map(([s,i])=>storyRow(s,i)).join('')}</ul>`:`<p class="hl">${t('allDone')}</p>`)+
-      (h?`<label for="nt">${t('newTitle')}</label><div class="addrow"><input type="text" id="nid" placeholder="${t('newId')}" aria-label="${t('newId')}" maxlength="12"><input type="text" id="nt" maxlength="140"></div><textarea id="nd" maxlength="600" placeholder="${esc(t('descL'))}" aria-label="${esc(t('descL'))}"></textarea><p><button class="btn sun" id="nAdd">${t('add')}</button></p>`:`<p class="hl">${t('onlyHost')}</p>`)
+      (h?`<label for="nt">${t('newTitle')}</label><div class="addrow"><input type="text" id="nid" placeholder="${t('newId')}" aria-label="${t('newId')}" maxlength="12"><input type="text" id="nt" maxlength="140"></div><textarea id="nd" maxlength="600" placeholder="${esc(t('descL'))}" aria-label="${esc(t('descL'))}"></textarea><p><button class="btn sun" id="nAdd">${t('add')}</button></p>
+      <details class="paste" id="impBox"><summary>${t('impTitle')}</summary><p class="hl">${t('impHint')}</p><textarea id="impT" placeholder="${esc(t('impPh'))}" aria-label="${esc(t('impTitle'))}"></textarea><div class="row"><label class="btn ghost">${t('impFile')}<input type="file" id="impF" accept=".csv,.txt,text/csv,text/plain" hidden></label><button class="btn sun" id="impGo" disabled>${t('impAdd')}</button></div><p class="hl" id="impInfo"></p></details>`:`<p class="hl">${t('onlyHost')}</p>`)
     :(hist.length?`<div class="hlist">${hist.map(x=>histHtml(x,true)).join('')}</div><p><button class="btn ghost" id="hCopy">${t('copyCsv')}</button></p>`:`<p class="hl">${t('noHist')}</p>`)}`,()=>{
     $('#tN').onclick=()=>openStories('next');$('#tH').onclick=()=>openStories('hist');
     $$('.slist button').forEach(b=>b.onclick=()=>openStory(+b.dataset.i));
     $('#nAdd')&&($('#nAdd').onclick=()=>{const ti=$('#nt').value.trim();if(!ti)return $('#nt').focus();
       const s={id:$('#nid').value.trim()||'DEV-'+(101+S.stories.length),title:ti,desc:$('#nd').value.trim()};if(!ONLINE){s.f=rand(.2,.6);s.sp=rand(.3,1)}
       act.addStory(s);sfx.pop();setTimeout(()=>openStories('next'),80)});
+    if($('#impT')){let found=[];
+      const upd=()=>{found=parseStories($('#impT').value,S.stories.length);const room=60-S.stories.length;$('#impGo').disabled=!found.length||room<=0;
+        $('#impInfo').textContent=!$('#impT').value.trim()?'':found.length?t('impFound',found.length,found.slice(0,3).map(x=>x.id+' '+x.title).join(' · '))+(found.length>room?' '+t('impCap',room):''):t('impNone');
+        $('#impGo').textContent=t('impAdd')+(found.length?' ('+Math.min(found.length,Math.max(0,room))+')':'')};
+      $('#impT').oninput=upd;
+      $('#impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>2e6){toast(t('impBig'));return}f.text().then(x=>{$('#impT').value=x;upd()})};
+      $('#impGo').onclick=()=>{const room=60-S.stories.length;if(!found.length||room<=0)return;const list=found.slice(0,room);if(!ONLINE)list.forEach(x=>{x.f=rand(.2,.6);x.sp=rand(.3,1)});act.addStories(list);sfx.yay();toast(t('impDone',list.length));setTimeout(()=>openStories('next'),80)};}
     $('#hCopy')&&($('#hCopy').onclick=()=>{const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
       const csv=['story,title,estimate,average,agreement,votes,battle,settled'].concat((Rm.hist||[]).map(x=>[x.id,x.title,x.v,x.avg??'',x.agree+'%',x.votes.map(v=>v[0]+'='+v[1]).join(' '),x.b?(x.b.lo+' vs '+x.b.hi+' '+x.b.how):'',x.at?new Date(x.at).toISOString():''].map(q).join(','))).join('\n');
       navigator.clipboard?.writeText(csv).then(()=>toast(t('copied')),()=>toast(t('copyFail')))});
   });
+}
+function csvRows(text){
+  const first=text.split(/\r?\n/)[0]||'',cnt=ch=>first.split(ch).length,dl=[',',';','\t'].sort((x,y)=>cnt(y)-cnt(x))[0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"'&&!f)q=true;else if(c===dl){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+const plain=x=>String(x||'').replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\n{3,}/g,'\n\n').trim();
+function parseStories(text,start){
+  text=String(text||'').replace(/^\ufeff/,'');if(!text.trim())return[];
+  const rows=csvRows(text),head=(rows[0]||[]).map(h=>h.trim().toLowerCase());
+  const col=names=>head.findIndex(h=>names.includes(h));
+  const ci=col(['id','key','issue key','work item id','issue id','#']),ct=col(['title','summary','name','issue summary']),cd=col(['description','desc','details','acceptance criteria']);
+  let out=[];
+  if(ct>=0&&rows.length>1)out=rows.slice(1).map((r,k)=>({id:(ci>=0?String(r[ci]||'').trim():'')||'DEV-'+(101+start+k),title:plain(r[ct]).slice(0,140),desc:cd>=0?plain(r[cd]).slice(0,600):''}));
+  else out=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,k)=>{const m=l.match(/^([A-Za-z][A-Za-z0-9]*-\d+|#?\d+)[\s:.\-–—]+(.+)$/);return{id:m?m[1].replace(/^#/,''):'DEV-'+(101+start+k),title:(m?m[2]:l).slice(0,140),desc:''}});
+  return out.filter(x=>x.title).map(x=>({id:x.id.slice(0,16),title:x.title,desc:x.desc}));
 }
 function renderQueue(){
   const q=$('#queue');if(!q)return;
