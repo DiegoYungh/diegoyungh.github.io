@@ -1,7 +1,7 @@
 /* Pointless service worker: network first for the app's own files, cache as offline fallback.
    Live channel, API calls and other sites (fonts, GIFs) are never cached here. */
-const CACHE = 'pointless-v1';
-const SHELL = ['./', 'index.html', 'config.js', 'realtime.js', 'storage.js', 'supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'pointless-v2';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'realtime.js', 'storage.js', 'supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
