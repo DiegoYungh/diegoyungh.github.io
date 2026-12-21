@@ -407,6 +407,17 @@ main{max-width:none;margin:0;padding:8px 10px 0;flex:1;min-height:0;width:100%}
 .rlist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.rlist a{text-decoration:none;flex-direction:column;gap:0;line-height:1.1}.rlist small{font-size:11px;font-weight:500;color:var(--mut)}
 .lnk.sm{min-height:0;padding:0;font-size:12px}
 .demo{display:none}
+@media(max-width:999px){
+  #side{grid-area:after;display:none;flex-direction:column;gap:8px;max-height:40dvh;overflow-y:auto;overscroll-behavior:contain}
+  #side.show{display:flex}
+  #side>#acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;flex:none}
+  #side>#acts .btn{min-height:40px;padding:0 12px;font-size:14px}
+  #after{max-height:none;overflow:visible;flex:none}
+  #room{grid-template-rows:minmax(240px,1fr) auto auto}
+}
+.tight .meter,.tight .pot .cnt,.tight .plate small{display:none}
+.tight .plate{padding:3px 10px}.tight .plate b{-webkit-line-clamp:1;font-size:15px}
+.tight .pot .lbl{display:none}.tight .pot .big{font-size:34px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
 </style>
 </head>
@@ -1034,8 +1045,9 @@ function layoutSeats(){
   const s1=by-ty,s2=rx-lx,L=2*s1+s2,others=P.filter(p=>p.id!=='me'),me=P.find(p=>p.id==='me');
   const half=Math.floor(others.length/2),order=[...others.slice(0,half),...(me?[me]:[]),...others.slice(half)];
   const step=Math.min(av*1.75,L/n),mid=s1+s2/2;
+  const mi=me?half:(n-1)/2,shift=Math.max(0,Math.min(L-mid-(n-1-mi)*step-step/2,0))||0;
   order.forEach((p,j)=>{
-    let d=mid+(j-(n-1)/2)*step,x,y;
+    let d=Math.min(L-step*.3,Math.max(step*.3,mid+(j-mi)*step+shift)),x,y;
     if(d<s1){x=lx;y=ty+d}else if(d<s1+s2){x=lx+(d-s1);y=by}else{x=rx;y=by-(d-s1-s2)}
     const el=seatEl(p.id);if(el){el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('side',d<s1||d>s1+s2)}
   });
@@ -1065,8 +1077,13 @@ function updateSeat(p){
   el.querySelector('.hb').textContent=t('host');
   el.setAttribute('aria-label',L(p.name)+(Rm&&idOut(p.id)===Rm.owner?' ('+t('host')+')':'')+(p.afk?' (AFK)':'')+(v!=null?(S.lang==='pt'?', votou':', voted'):''));
 }
+function placeActs(){
+  const ac=$('#acts'),sd=$('#side');if(!ac||!sd)return;const ph=!wide()&&!!R.after;
+  sd.classList.toggle('show',!!R.after);
+  if(ph&&ac.parentNode!==sd)sd.prepend(ac);else if(!ph&&ac.parentNode!==$('.mid'))$('.mid').append(ac);
+}
 function renderPot(){
-  critMood();
+  critMood();placeActs();
   const pot=$('#pot'),acts=$('#acts');
   const n=P.filter(p=>R.votes[p.id]!=null).length,host=isHost(),hostName=Rm&&Rm.owner?nameOf(idIn(Rm.owner)):'';
   $('#room').classList.toggle('battle',!!curBattle());
@@ -1565,7 +1582,7 @@ $('#composer').onsubmit=e=>{e.preventDefault();ac();const i=$('#chatIn');if(i.va
 $('#bGif').onclick=()=>{ac();openGif()};
 $('#bChat').onclick=()=>setChatOpen(!chatOpen);
 $('#chatX').onclick=()=>setChatOpen(false);
-matchMedia('(min-width:1000px)').addEventListener?.('change',()=>{renderAfter();layoutSeats()});
+matchMedia('(min-width:1000px)').addEventListener?.('change',()=>{renderAfter();placeActs();layoutSeats()});
 matchMedia('(min-width:1000px)').addEventListener?.('change',placeComposer);
 addEventListener('resize',dockSize);
 if(window.ResizeObserver)new ResizeObserver(()=>layoutSeats()).observe($('#table'));else addEventListener('resize',layoutSeats);
