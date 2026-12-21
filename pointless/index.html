@@ -36,7 +36,9 @@ h1,h2,h3{font-family:var(--disp);line-height:1.05;margin:0}
 @media(max-width:440px){.tools{gap:4px}.tb{min-width:40px;padding:0 8px}.brand div{display:none}.logo{width:34px;height:34px}}
 main{max-width:1240px;margin:0 auto;padding:14px 16px 0}
 #room{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);grid-template-areas:"story" "table" "acts" "after" "hand" "demo"}
-@media(min-width:1000px){#room{grid-template-columns:minmax(0,1fr) 370px;grid-template-areas:"story after" "table after" "acts after" "hand after" "demo demo";align-items:start}#after{position:sticky;top:84px}}
+#side{grid-area:side;display:grid;gap:14px;align-content:start}
+@media(max-width:999px){#side{display:contents}#after{grid-area:after}}
+@media(min-width:1000px){#room{grid-template-columns:minmax(0,1fr) 370px;grid-template-areas:"story side" "table side" "acts side" "hand side" "demo demo";align-items:start}#side{position:sticky;top:84px;max-height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px}}
 .story{grid-area:story;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:6px}
 .srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sid{font:600 13px/1 Inter,sans-serif;background:var(--ink);color:var(--bg);padding:5px 8px;border-radius:8px}
@@ -94,7 +96,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 0}
 @keyframes stuck{0%{transform:scale(1.8)}12%{transform:scale(.9)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
 @media(max-width:600px){.pot .btn.big{font-size:17px;padding:0 14px;min-height:48px}.seat{width:78px}.av{width:48px;height:48px}.seat .nm{font-size:13px}.seat .nm small{font-size:11px}.vc{left:calc(50% + 10px)}.pot{width:50%}}
 .acts{grid-area:acts;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#after{grid-area:after;display:grid;gap:14px}
+#after{display:grid;gap:14px}
 .panel{background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:16px}
 .panel h3{font-size:22px;font-weight:600;margin-bottom:8px}
 .panel p{margin:0 0 10px}
@@ -262,6 +264,29 @@ input[type=range]{width:100%;accent-color:var(--felt)}
 .addrow2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .gifgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px;max-height:300px;overflow:auto}
 .gb{border:0;padding:0;background:var(--line);border-radius:8px;overflow:hidden;min-height:70px}.gb img{display:block;width:100%;height:90px;object-fit:cover}
+
+.chatp{display:grid;gap:8px}.chatp h3{margin:0}
+#chatLog{display:grid;gap:10px;align-content:start;overflow-y:auto;max-height:300px;min-height:110px;overscroll-behavior:contain}
+#chatLog .empty{margin:0}
+.msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:start}
+.msg .av.mini{width:32px;height:32px}
+.mh{display:flex;gap:6px;align-items:baseline}.mh b{font-size:14px}.mh time{font-size:12px;color:var(--mut)}
+.msg.mine .mh b{color:var(--violet)}
+.msg p{margin:0;font-size:15px;overflow-wrap:anywhere}
+.gifm{display:block;max-width:180px;max-height:140px;border-radius:10px;margin-top:2px}
+.composer{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.composer input{min-height:44px;padding:8px 12px}
+.cb{min-height:44px;padding:0 12px;font-size:14px;position:relative}
+#unread{position:absolute;top:-6px;right:-6px;background:var(--coral);color:#fff;font:700 11px/18px Inter,sans-serif;min-width:18px;height:18px;border-radius:9px;padding:0 4px;font-style:normal;text-align:center}
+#unread[hidden]{display:none}
+#handDock{margin-bottom:8px}
+@media(max-width:999px){#chat{position:fixed;left:8px;right:8px;bottom:calc(var(--dockH,170px) + 6px);z-index:40;max-height:50vh;display:none;box-shadow:0 -8px 30px rgba(0,0,0,.25)}#chat.open{display:grid}#chat #chatLog{max-height:calc(50vh - 70px)}#chatDock{display:none}}
+@media(min-width:1000px){#bChat{display:none}#composer{grid-template-columns:minmax(0,1fr) auto auto}#handDock{display:none}}
+.steps{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
+.steps a{color:var(--ink);font-weight:600}
+.powered{font-size:11px;color:var(--mut);text-align:right;margin:6px 0 0}
+details.paste{margin-top:12px}details.paste summary{cursor:pointer;font-weight:600;font-size:14px;padding:8px 0}
+input[type=search]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
 </style>
 </head>
@@ -284,8 +309,8 @@ input[type=range]{width:100%;accent-color:var(--felt)}
   <section class="story" id="story"></section>
   <section class="tablewrap"><div class="table" id="table"><div class="pot" id="pot"></div></div></section>
   <div class="acts" id="acts"></div>
-  <section id="after"></section>
-  <section class="hand"><div class="hrow"><p class="hl" id="handLbl"></p><button class="btn ghost say" id="bSay"></button></div><div class="cards" id="hand"></div></section>
+  <aside id="side"><section id="after"></section><section id="chat" class="panel chatp" aria-labelledby="chatTitle"><h3 id="chatTitle"></h3><div id="chatLog" role="log" aria-live="polite"></div><div id="chatDock"></div></section></aside>
+  <section class="hand"><div id="handDock"><form id="composer" class="composer" autocomplete="off"><button type="button" class="btn ghost cb" id="bChat" aria-expanded="false"><span id="chatLbl"></span><i id="unread" hidden></i></button><input type="text" id="chatIn" maxlength="80" enterkeyhint="send"><button type="button" class="btn ghost cb" id="bGif">GIF</button><button type="submit" class="btn sun cb" id="bSend"></button></form></div><p class="hl" id="handLbl"></p><div class="cards" id="hand"></div></section>
   <p class="demo" id="foot"></p>
 </main>
 <main id="guide" hidden></main>
@@ -344,7 +369,7 @@ bTitle:'Argument battle!',bStart:'{a} vs {b}. Fight!',bTurn:'{a}’s turn',bYour
 bPh:'Why is it {a}?',bAttack:'Attack',bAgree:'I agree',bQuick:'Quick arguments',bThinking:'{a} is thinking…',bSpect:'Cheer by throwing emojis at the fighters.',
 bUsed:'{a} used {b}!',bCrit:'Critical argument!',bKO:'{a} ran out of conviction!',bAgreed:'{a} agreed.',bWins:'Team {a} wins!',bStarting:'The host is starting the battle…',
 bStop:'Stop the battle',bEmpty:'Make your argument first.',hp:'conviction',botAgree:'Okay, okay… I agree.',you:'You',
-say:'Say',sayTitle:'Say something',sayPh:'Short message',send:'Send',gifs:'GIFs',gifSearch:'Search GIFs',gifPaste:'Or paste a GIPHY or Tenor GIF link',gifNoKey:'GIF search turns on when the host adds a GIPHY key in Room settings. You can still paste a GIF link.',giphyKey:'GIPHY API key (turns on GIF search)',giphyHint:'Free key from the GIPHY developer dashboard. Everyone in this room uses it for searching.',gifBad:'That link isn’t a GIPHY or Tenor GIF.',gifDemo:'GIFs work in the live room. The demo only sends text.',gifNone:'No GIFs found.',quick:['Ship it!','Need coffee','Hot take incoming','Can we timebox this?','LGTM'],
+say:'Say',sayTitle:'Say something',sayPh:'Short message',send:'Send',chat:'Chat',chatPh:'Say something…',chatEmpty:'Messages show up here and pop over the sender’s seat.',trending:'Trending on GIPHY',results:'Results',gifKeyAsk:'GIF search needs a free GIPHY key. You set it once and everyone in the room can search.',gifStep1:'Create an account and an app of type API in the',gifDash:'GIPHY developer dashboard',gifStep2:'Copy the API key it shows.',gifStep3:'Paste it here and tap Save. This browser remembers it for your next rooms.',gifAskHost:'GIF search turns on when {a}, the host, adds a GIPHY key. You can still paste a GIF link.',keyBad:'That doesn’t look like a working GIPHY key.',keySaved:'GIPHY key saved. GIF search is on for the room.',gifs:'GIFs',gifSearch:'Search GIFs',gifPaste:'Or paste a GIPHY or Tenor GIF link',gifNoKey:'GIF search turns on when the host adds a GIPHY key in Room settings. You can still paste a GIF link.',giphyKey:'GIPHY API key (turns on GIF search)',giphyHint:'Free key from the GIPHY developer dashboard. Everyone in this room uses it for searching.',gifBad:'That link isn’t a GIPHY or Tenor GIF.',gifDemo:'GIFs work in the live room. The demo only sends text.',gifNone:'No GIFs found.',quick:['Ship it!','Need coffee','Hot take incoming','Can we timebox this?','LGTM'],
 arenas:{felt:'Classic felt',field:'Stadium lawn',lava:'Lava crater',ice:'Glacier',city:'Night rooftop'}
 },pt:{
 room:'Sala da Squad Café',roomLbl:'Sala “{a}”',deck:'Sala',pen:'Rabiscar',sound:'Som',guide:'Guia de estilo',back:'Voltar à sala',stories:'Histórias',
@@ -379,7 +404,7 @@ bTitle:'Batalha de argumentos!',bStart:'{a} contra {b}. Lutem!',bTurn:'Vez de {a
 bPh:'Por que é {a}?',bAttack:'Atacar',bAgree:'Concordo',bQuick:'Argumentos prontos',bThinking:'{a} está pensando…',bSpect:'Torça arremessando emojis nos lutadores.',
 bUsed:'{a} usou {b}!',bCrit:'Argumento crítico!',bKO:'{a} ficou sem convicção!',bAgreed:'{a} concordou.',bWins:'Time {a} venceu!',bStarting:'O dono da sala está começando a batalha…',
 bStop:'Parar a batalha',bEmpty:'Escreva o seu argumento primeiro.',hp:'convicção',botAgree:'Tá bom, tá bom… concordo.',you:'Você',
-say:'Falar',sayTitle:'Diga algo',sayPh:'Mensagem curta',send:'Enviar',gifs:'GIFs',gifSearch:'Buscar GIFs',gifPaste:'Ou cole um link de GIF do GIPHY ou do Tenor',gifNoKey:'A busca de GIFs liga quando o dono da sala põe uma chave do GIPHY nos Ajustes da sala. Dá para colar um link de GIF mesmo assim.',giphyKey:'Chave da API do GIPHY (liga a busca de GIFs)',giphyHint:'Chave grátis do painel de desenvolvedor do GIPHY. Todo mundo da sala usa para buscar.',gifBad:'Esse link não é um GIF do GIPHY ou do Tenor.',gifDemo:'GIFs funcionam na sala ao vivo. A demonstração só manda texto.',gifNone:'Nenhum GIF encontrado.',quick:['Manda bala!','Preciso de café','Lá vem polêmica','Dá pra limitar o tempo?','LGTM'],
+say:'Falar',sayTitle:'Diga algo',sayPh:'Mensagem curta',send:'Enviar',chat:'Chat',chatPh:'Diga algo…',chatEmpty:'As mensagens aparecem aqui e saltam em cima do lugar de quem mandou.',trending:'Em alta no GIPHY',results:'Resultados',gifKeyAsk:'A busca de GIFs precisa de uma chave grátis do GIPHY. Você põe uma vez e todo mundo da sala consegue buscar.',gifStep1:'Crie uma conta e um app do tipo API no',gifDash:'painel de desenvolvedor do GIPHY',gifStep2:'Copie a API key que aparece.',gifStep3:'Cole aqui e toque em Salvar. Este navegador guarda a chave para as próximas salas.',gifAskHost:'A busca de GIFs liga quando {a}, o dono da sala, puser uma chave do GIPHY. Dá para colar um link de GIF mesmo assim.',keyBad:'Essa chave do GIPHY não parece funcionar.',keySaved:'Chave do GIPHY salva. A busca de GIFs está ligada para a sala.',gifs:'GIFs',gifSearch:'Buscar GIFs',gifPaste:'Ou cole um link de GIF do GIPHY ou do Tenor',gifNoKey:'A busca de GIFs liga quando o dono da sala põe uma chave do GIPHY nos Ajustes da sala. Dá para colar um link de GIF mesmo assim.',giphyKey:'Chave da API do GIPHY (liga a busca de GIFs)',giphyHint:'Chave grátis do painel de desenvolvedor do GIPHY. Todo mundo da sala usa para buscar.',gifBad:'Esse link não é um GIF do GIPHY ou do Tenor.',gifDemo:'GIFs funcionam na sala ao vivo. A demonstração só manda texto.',gifNone:'Nenhum GIF encontrado.',quick:['Manda bala!','Preciso de café','Lá vem polêmica','Dá pra limitar o tempo?','LGTM'],
 arenas:{felt:'Feltro clássico',field:'Gramado do estádio',lava:'Cratera de lava',ice:'Geleira',city:'Terraço à noite'}
 }};
 const LINES={
@@ -522,28 +547,49 @@ function say(id,text,ms){const el=seatEl(id);if(!el)return;el.querySelector('.bu
 const gifOk=u=>typeof u==='string'&&u.length<400&&/^https:\/\/(media\d?\.giphy\.com|i\.giphy\.com|media\.tenor\.com|c\.tenor\.com)\/[A-Za-z0-9_.\/%-]+$/.test(u)&&!/\.\./.test(u);
 function gifFromLink(s){s=String(s||'').trim();const g=s.match(/^https:\/\/giphy\.com\/(?:gifs|stickers)\/(?:[^\/?#]*-)?([A-Za-z0-9]+)\/?(?:[?#].*)?$/);if(g)return 'https://media.giphy.com/media/'+g[1]+'/giphy.gif';return gifOk(s)?s:null}
 function sayGif(id,u){const el=seatEl(id);if(!el)return;el.querySelector('.bubble')?.remove();const b=document.createElement('span');b.className='bubble gif';const i=document.createElement('img');i.alt='GIF';i.referrerPolicy='no-referrer';i.src=u;b.append(i);el.append(b);setTimeout(()=>b.remove(),6000)}
-let lastSay=0;
-function sendSay(text){const n=Date.now();if(n-lastSay<1200)return;lastSay=n;text=String(text).trim().slice(0,80);if(!text)return;sfx.pop();say('me',text,4500);sendFx({k:'say',t:text});
-  if(!ONLINE&&Math.random()<.6){const b=pick(P.filter(p=>p.id!=='me'&&!p.afk));b&&later(rand(900,1800),()=>say(b.id,pick(L(LINES.hit))))}}
-function sendGif(u){const n=Date.now();if(n-lastSay<1200)return;lastSay=n;if(!gifOk(u)){toast(t('gifBad'));return}sfx.pop();sayGif('me',u);sendFx({k:'gif',u});closeSheet()}
-function openSay(){
-  openSheet(`<h3>${t('sayTitle')}</h3><div class="addrow2"><input type="text" id="sayT" maxlength="80" placeholder="${esc(t('sayPh'))}" aria-label="${esc(t('sayPh'))}"><button class="btn sun" id="sayGo">${t('send')}</button></div>
-  <div class="chips">${T[S.lang].quick.map(x=>`<button class="chip qs">${esc(x)}</button>`).join('')}</div>
-  <label>${t('gifs')}</label>${ONLINE?(Rm.giphy?`<input type="text" id="gifQ" placeholder="${esc(t('gifSearch'))}" aria-label="${esc(t('gifSearch'))}"><div class="gifgrid" id="gifR"></div>`:`<p class="hl">${t('gifNoKey')}</p>`)+`<label for="gifL">${t('gifPaste')}</label><div class="addrow2"><input type="text" id="gifL" inputmode="url" placeholder="https://giphy.com/gifs/…"><button class="btn ghost" id="gifGo">${t('send')}</button></div>`:`<p class="hl">${t('gifDemo')}</p>`}`,()=>{
-    const go=()=>{const v=$('#sayT').value;if(v.trim()){sendSay(v);closeSheet()}};
-    $('#sayGo').onclick=go;$('#sayT').onkeydown=e=>{if(e.key==='Enter')go()};
-    $$('.qs').forEach(b=>b.onclick=()=>{sendSay(b.textContent);closeSheet()});
+const CAN_NET=!/claude/.test(location.hostname);
+let lastSay=0,chat=[],unread=0,chatOpen=false;
+const giphyKey=()=>Rm&&Rm.giphy||(!ONLINE?(store.get('giphy')||''):'');
+const hhmm=ts=>new Date(ts).toLocaleTimeString(S.lang==='pt'?'pt-BR':'en-US',{hour:'2-digit',minute:'2-digit'});
+const wide=()=>matchMedia('(min-width:1000px)').matches;
+function addChat(id,m){
+  const p=pl(id);chat.push({id,name:p?L(p.name):'?',...m,ts:Date.now()});chat=chat.slice(-80);
+  if(id!=='me'&&!wide()&&!chatOpen)unread++;
+  renderChat(true);
+}
+function renderChat(scroll){
+  const log=$('#chatLog');if(!log)return;
+  log.innerHTML=chat.length?chat.map(m=>{const p=pl(m.id);return `<div class="msg ${m.id==='me'?'mine':''}"><span class="av mini">${p?face(p):''}</span><div class="mb"><div class="mh"><b>${esc(p?L(p.name):m.name)}</b><time>${hhmm(m.ts)}</time></div>${m.u?`<img class="gifm" src="${esc(m.u)}" alt="GIF" loading="lazy" referrerpolicy="no-referrer">`:`<p>${esc(m.t)}</p>`}</div></div>`}).join(''):`<p class="hl empty">${t('chatEmpty')}</p><div class="chips">${T[S.lang].quick.map(x=>`<button class="chip qs">${esc(x)}</button>`).join('')}</div>`;
+  $$('#chatLog .qs').forEach(b=>b.onclick=()=>sendSay(b.textContent));
+  if(scroll)log.scrollTop=log.scrollHeight;
+  const u=$('#unread');u.hidden=!unread;u.textContent=unread>9?'9+':unread;
+}
+function setChatOpen(on){chatOpen=on;$('#chat').classList.toggle('open',on);$('#bChat').setAttribute('aria-expanded',on);if(on){unread=0;renderChat(true)}}
+function sendSay(text){const n=Date.now();if(n-lastSay<700)return;lastSay=n;text=String(text).trim().slice(0,80);if(!text)return;sfx.pop();say('me',text,4500);sendFx({k:'say',t:text});addChat('me',{t:text});
+  if(!ONLINE&&Math.random()<.6){const b=pick(P.filter(p=>p.id!=='me'&&!p.afk));b&&later(rand(900,1800),()=>{const l=pick(L(LINES.hit));say(b.id,l);addChat(b.id,{t:l})})}}
+function sendGif(u){const n=Date.now();if(n-lastSay<700)return;lastSay=n;if(!gifOk(u)){toast(t('gifBad'));return}sfx.pop();sayGif('me',u);sendFx({k:'gif',u});addChat('me',{u});closeSheet()}
+function gifUrls(j){return(j&&j.data||[]).map(g=>g&&g.images&&g.images.fixed_height_small&&g.images.fixed_height_small.url).map(u=>u&&u.split('?')[0]).filter(gifOk)}
+function saveGiphy(v){v=String(v||'').trim();if(!/^[A-Za-z0-9]{8,64}$/.test(v)){toast(t('keyBad'));return false}store.set('giphy',v);if(ONLINE)act.giphy(v);else{Rm.giphy=v}toast(t('keySaved'));return true}
+function openGif(){
+  const key=giphyKey(),h=isHost(),hostName=Rm.owner?nameOf(idIn(Rm.owner)):'';
+  const noKey=!CAN_NET?`<p>${t('gifDemo')}</p>`:h?`<p>${t('gifKeyAsk')}</p><ol class="steps"><li>${t('gifStep1')} <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">${t('gifDash')}</a></li><li>${t('gifStep2')}</li><li>${t('gifStep3')}</li></ol><div class="addrow2"><input type="text" id="gk" autocomplete="off" spellcheck="false" maxlength="64" placeholder="GIPHY API key" aria-label="GIPHY API key"><button class="btn sun" id="gkSave">${t('save')}</button></div>`:`<p>${esc(t('gifAskHost',hostName||'?'))}</p>`;
+  openSheet(`<h3>${t('gifs')}</h3>${key&&CAN_NET?`<input type="search" id="gifQ" placeholder="${esc(t('gifSearch'))}" aria-label="${esc(t('gifSearch'))}" autocomplete="off"><p class="hl" id="gifH">${t('trending')}</p><div class="gifgrid" id="gifR"></div><p class="powered">Powered by GIPHY</p>`:noKey}
+    ${CAN_NET?`<details class="paste"><summary>${t('gifPaste')}</summary><div class="addrow2"><input type="text" id="gifL" inputmode="url" placeholder="https://giphy.com/gifs/…" aria-label="${esc(t('gifPaste'))}"><button class="btn ghost" id="gifGo">${t('send')}</button></div></details>`:''}`,()=>{
+    $('#gkSave')&&($('#gkSave').onclick=()=>{if(saveGiphy($('#gk').value))setTimeout(openGif,150)});
     $('#gifGo')&&($('#gifGo').onclick=()=>{const u=gifFromLink($('#gifL').value);if(!u){toast(t('gifBad'));return}sendGif(u)});
-    const q=$('#gifQ');let tm,seq=0;
-    if(q)q.oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{const term=q.value.trim(),my=++seq;if(!term){$('#gifR').innerHTML='';return}
-      try{const r=await fetch('https://api.giphy.com/v1/gifs/search?api_key='+encodeURIComponent(Rm.giphy)+'&limit=12&rating=pg-13&q='+encodeURIComponent(term));const j=await r.json();if(my!==seq)return;
-        const urls=(j.data||[]).map(g=>g&&g.images&&g.images.fixed_height_small&&g.images.fixed_height_small.url).map(u=>u&&u.split('?')[0]).filter(gifOk);
+    const q=$('#gifQ');if(!q)return;let tm,seq=0;
+    const load=async term=>{const my=++seq;$('#gifH').textContent=term?t('results'):t('trending');
+      try{const base='https://api.giphy.com/v1/gifs/'+(term?'search':'trending')+'?api_key='+encodeURIComponent(key)+'&limit=24&rating=pg-13'+(term?'&q='+encodeURIComponent(term):'');
+        const r=await fetch(base);if(!r.ok)throw new Error(r.status);const urls=gifUrls(await r.json());if(my!==seq)return;
         $('#gifR').innerHTML=urls.length?urls.map(u=>`<button class="gb" data-u="${esc(u)}"><img src="${esc(u)}" alt="GIF" loading="lazy" referrerpolicy="no-referrer"></button>`).join(''):`<p class="hl">${t('gifNone')}</p>`;
         $$('#gifR .gb').forEach(b=>b.onclick=()=>sendGif(b.dataset.u));
-      }catch(e){$('#gifR').innerHTML=`<p class="hl">${t('gifNone')}</p>`}},400)};
+      }catch(e){if(my===seq)$('#gifR').innerHTML=`<p class="hl">${t(String(e.message)==='403'||String(e.message)==='401'?'keyBad':'gifNone')}</p>`}};
+    q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>load(q.value.trim()),350)};
+    load('');
   });
-  $('#sayT').focus();
 }
+function placeComposer(){const c=$('#composer');if(!c)return;const target=wide()?$('#chatDock'):$('#handDock');if(c.parentNode!==target)target.append(c);if(wide())setChatOpen(false);dockSize()}
+function dockSize(){const h=$('.hand');if(h)document.documentElement.style.setProperty('--dockH',h.getBoundingClientRect().height+'px')}
 const joinNames=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' '+t('and')+' '+a[a.length-1];
 const guideOn=()=>location.hash==='#estilo';
 const avatarRect=id=>seatEl(id)?.querySelector('.av').getBoundingClientRect();
@@ -558,7 +604,7 @@ let prof=ONLINE?store.get('prof'):store.get('demoprof');
 const idIn=x=>x===myId?'me':x,idOut=x=>x==='me'?myId:x;
 const isHost=()=>!!Rm&&Rm.owner===myId;
 const hostHere=()=>!Rm||!Rm.owner||Rm.owner===myId||P.some(p=>idOut(p.id)===Rm.owner);
-const defaultRoom=()=>({v:0,by:'',owner:ONLINE?'':'me',deck:'fib',custom:'1, 2, 3, 5, 8, 13, ?',gap:3,stories:clone(STORIES).map(s=>{if(ONLINE){delete s.f;delete s.sp}return s}),story:0,done:{},round:1,revealed:false,arena:'felt',emos:EMO_DEF.slice(),sounds:{},giphy:'',battle:null});
+const defaultRoom=()=>({v:0,by:'',owner:ONLINE?'':'me',deck:'fib',custom:'1, 2, 3, 5, 8, 13, ?',gap:3,stories:clone(STORIES).map(s=>{if(ONLINE){delete s.f;delete s.sp}return s}),story:0,done:{},round:1,revealed:false,arena:'felt',emos:EMO_DEF.slice(),sounds:{},giphy:ONLINE?'':(store.get('giphy')||''),battle:null});
 const meta=()=>({name:prof?.name||'…',role:prof?.role||'',acc:prof?.acc||'cap',color:prof?.color||'#7c5cff',av:prof?.av||'',avk:prof?.avk||'',joined:prof?.joined||0,away:document.hidden,vote:mine.vote});
 function track(){if(ch&&net==='live')try{ch.track(meta())}catch(e){}}
 function bcast(event,payload){if(!ch)return;try{const r=ch.send({type:'broadcast',event,payload});r&&r.catch&&r.catch(()=>{})}catch(e){}}
@@ -646,7 +692,10 @@ function applyRoom(raw){
   if(r.revealed&&!R.revealed){localReveal();return}
   battleChanged(prev.battle,r.battle);
   renderAll();
+  autoKey();
 }
+let keyTried='';
+function autoKey(){const k=store.get('giphy');if(ONLINE&&isHost()&&!Rm.giphy&&k&&keyTried!==ROOM){keyTried=ROOM;setTimeout(()=>{if(isHost()&&!Rm.giphy)act.giphy(k)},300)}}
 function pushRoom(change){
   const next=clone(Rm);change(next);next.v=(Rm.v||0)+1;next.by=myId;
   lastRoomAt=Date.now();if(ONLINE)bcast('room',next);applyRoom(next);
@@ -677,8 +726,8 @@ function onFx(f){
   if(f.k==='throw'&&Rm.emos.includes(f.e)&&pl(to))throwAt(from,to,f.e,true);
   else if(f.k==='nudge'&&pl(to))nudge(from,to,true);
   else if(f.k==='ink'&&Array.isArray(f.p))drawShared(f.p,f.c);
-  else if(f.k==='say'&&typeof f.t==='string'&&f.t.trim())say(from,f.t.slice(0,80),4500);
-  else if(f.k==='gif'&&gifOk(f.u))sayGif(from,f.u);
+  else if(f.k==='say'&&typeof f.t==='string'&&f.t.trim()){const x=f.t.slice(0,80);say(from,x,4500);addChat(from,{t:x})}
+  else if(f.k==='gif'&&gifOk(f.u)){sayGif(from,f.u);addChat(from,{u:f.u})}
 }
 
 /* ---------- actions ---------- */
@@ -779,7 +828,7 @@ function renderTop(){
   ['bDeck','bPen','bSound'].forEach(i=>$('#'+i).setAttribute('aria-label',t({bDeck:'deck',bPen:'pen',bSound:'sound'}[i])));
   $('#bSound').setAttribute('aria-pressed',S.sound);
   $('#snd').style.display=S.sound?'':'none';
-  $('#handLbl').textContent=t('yourHand');$('#bSay').textContent=t('say');
+  $('#handLbl').textContent=t('yourHand');$('#chatLbl').textContent=t('chat');$('#chatTitle').textContent=t('chat');$('#chatIn').placeholder=t('chatPh');$('#chatIn').setAttribute('aria-label',t('chatPh'));$('#bSend').textContent=t('send');$('#bGif').setAttribute('aria-label',t('gifs'));$('#bChat').setAttribute('aria-label',t('chat'));renderChat();
   $('#foot').innerHTML=ONLINE?`${esc(t('sampleLive'))} <a href="?demo">${esc(t('demoLink'))}</a>`:esc(t('sample'))+(Q.has('demo')?` <a href="./">${esc(t('liveLink'))}</a>`:'');
 }
 function renderStory(){
@@ -1107,7 +1156,7 @@ function openRoom(){
     ${ONLINE&&h?`<label for="gkey">${t('giphyKey')}</label><input type="text" id="gkey" autocomplete="off" spellcheck="false" maxlength="64" value="${esc(Rm.giphy)}"><p class="hl">${t('giphyHint')}</p>`:''}
     <label>${t('sounds')}</label><p class="hl">${t('soundsHint')}</p><div class="snds">${labels.map(c=>`<div class="sndrow"><span class="pc sm">${esc(c)}</span><button class="btn ghost" data-play="${esc(c)}">${t('play')}</button>${h?`<label class="btn ghost up">${t('upload')}<input type="file" accept="audio/*" data-up="${esc(c)}" hidden></label>${Rm.sounds[c]?`<button class="btn ghost" data-rs="${esc(c)}">${t('resetSnd')}</button>`:''}`:''}${Rm.sounds[c]?'<i class="dot" aria-hidden="true"></i>':''}</div>`).join('')}</div>`,()=>{
       $('#rTake')&&($('#rTake').onclick=()=>{act.takeOver();draw()});
-      $('#gkey')&&($('#gkey').onchange=e=>{const v=e.target.value.trim();if(v&&!/^[A-Za-z0-9]{8,64}$/.test(v)){toast(t('gifBad'));return}act.giphy(v)});
+      $('#gkey')&&($('#gkey').onchange=e=>{const v=e.target.value.trim();if(!v){act.giphy('');return}saveGiphy(v)});
       $$('.dk').forEach(b=>b.onclick=()=>{sfx.pop();act.deck(b.dataset.k);draw()});
       const ci=$('#cust');if(ci)ci.onchange=()=>{act.custom(ci.value);draw()};
       $('#gm').onclick=()=>{act.gap(Math.max(1,S.gap-1));$('#gv').textContent=S.gap};
@@ -1216,7 +1265,11 @@ $('#hand').addEventListener('click',e=>{
   const b=e.target.closest('.pc');if(!b||R.revealed)return;ac();act.vote(+b.dataset.i);
 });
 $('#bDeck').onclick=()=>{ac();openRoom()};
-$('#bSay').onclick=()=>{ac();openSay()};
+$('#composer').onsubmit=e=>{e.preventDefault();ac();const i=$('#chatIn');if(i.value.trim()){sendSay(i.value);i.value=''}};
+$('#bGif').onclick=()=>{ac();openGif()};
+$('#bChat').onclick=()=>setChatOpen(!chatOpen);
+matchMedia('(min-width:1000px)').addEventListener?.('change',placeComposer);
+addEventListener('resize',dockSize);
 $('#bPen').onclick=()=>{ac();setPen(!document.body.classList.contains('pen'))};
 $('#bSound').onclick=()=>{S.sound=!S.sound;store.set('sound',S.sound);if(S.sound){ac();sfx.pop()}renderTop()};
 $('#bLang').onclick=()=>{S.lang=S.lang==='pt'?'en':'pt';store.set('lang',S.lang);if(!$('#sheet').dataset.lock)closeSheet();renderAll();renderTray();if(document.body.classList.contains('pen'))setPen(true)};
@@ -1236,7 +1289,7 @@ function start(){
   Rm=cleanRoom(defaultRoom());Object.assign(S,{deck:Rm.deck,custom:Rm.custom,gap:Rm.gap,stories:Rm.stories,story:0,done:Rm.done});
   document.getElementById('app').dataset.arena=Rm.arena;
   if(prof&&prof.av)want(prof.av);
-  sizeCanvas();
+  sizeCanvas();placeComposer();
   if(ONLINE){
     buildPlayers();renderAll();route();
     if(prof)loadLib();else openProfile(true);
