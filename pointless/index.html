@@ -419,6 +419,25 @@ main{max-width:none;margin:0;padding:8px 10px 0;flex:1;min-height:0;width:100%}
 .tight .meter,.tight .pot .cnt,.tight .plate small{display:none}
 .tight .plate{padding:3px 10px}.tight .plate b{-webkit-line-clamp:1;font-size:15px}
 .tight .pot .lbl{display:none}.tight .pot .big{font-size:34px}
+/* compact: Teams side panel and very narrow phones */
+.compact .bench,.compact .table.field::before,.compact .table.field::after{display:none}
+.compact .top{padding:6px 8px;gap:6px}
+.compact .logo{width:28px;height:28px}
+.compact .roomb b{display:none}.compact .roomb small{max-width:34vw;font-size:12px}
+.compact .tools{gap:3px}.compact .tb{min-width:36px;min-height:38px;padding:0 6px;border-radius:10px}.compact .tb span{display:none}
+.compact main{padding:6px 6px 0}
+.compact .table.field{border-radius:18px}
+.compact .seat{width:calc(var(--av,44px) + 22px)}
+.compact .seat .nm{font-size:12px}.compact .seat .nm small{display:none}
+.compact .plate{padding:4px 10px}.compact .plate b{font-size:15px;-webkit-line-clamp:2}
+.compact .pot .big{font-size:38px}.compact .pot .btn.big{min-height:42px;font-size:16px;padding:0 14px}
+.compact .composer{gap:4px}.compact .composer .cb{padding:0 10px;min-height:40px}.compact .composer input{min-height:40px}
+.compact .cards{flex-wrap:wrap;justify-content:center;gap:5px;overflow:visible;padding:8px 0 2px}
+.compact .pc{width:calc((100vw - 12px - 4 * 5px) / 5);max-width:56px;aspect-ratio:4/5;font-size:18px}
+.compact .pc.on{transform:translateY(-6px) rotate(-3deg)}
+.compact .hl{font-size:12px;margin-bottom:2px}
+.compact #side{max-height:46dvh}
+.compact .feed{width:96%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
 </style>
 </head>
@@ -1043,9 +1062,25 @@ function critMood(){
   const c=$('#crit');if(!c)return;const b=curBattle(),a=R.an;
   c.dataset.mood=!R.revealed?(R.votes.me!=null?'curious':'calm'):!R.after?'wow':b&&!b.end?'nervous':a&&a.cons&&a.n>1?'happy':a&&a.disp?'nervous':'happy';
 }
+const compact=()=>Q.has('compact')||innerWidth<=360||((Q.has('teams')||Q.has('inTeams'))&&innerWidth<=480);
+function layoutCompact(tb,W,H,n){
+  const me=P.find(p=>p.id==='me'),order=[...(me?[me]:[]),...P.filter(p=>p.id!=='me')];
+  let av=Math.round(Math.max(34,Math.min(60,W/Math.min(n,4)-30))),cols=Math.max(1,Math.min(n,Math.floor((W-8)/(av+26)))),rows=Math.ceil(n/cols);
+  while(rows>3&&av>34){av-=4;cols=Math.max(1,Math.min(n,Math.floor((W-8)/(av+26))));rows=Math.ceil(n/cols)}
+  tb.style.setProperty('--av',av+'px');
+  const rowH=av+30,top=av*.5+10;
+  order.forEach((p,j)=>{const r=Math.floor(j/cols),inRow=Math.min(cols,n-r*cols),c=j%cols,gap=W/(inRow+1);
+    const el=seatEl(p.id);if(el){el.style.left=gap*(c+1)+'px';el.style.top=(top+r*rowH)+'px';el.classList.remove('side')}});
+  const midTop=Math.round(top+rows*rowH-av*.3),midH=Math.max(110,H-midTop-6),md=$('.mid');
+  if(md){md.style.top=midTop+'px';md.style.height=midH+'px'}
+  tb.style.setProperty('--crit',Math.round(Math.max(48,Math.min(120,Math.min(W*.34,midH*.38))))+'px');
+  tb.classList.toggle('tight',midH<260);
+}
 function layoutSeats(){
   const tb=$('#table');if(!tb)return;const W=tb.clientWidth,H=tb.clientHeight;if(!W||!H)return;
   const n=Math.max(1,P.length);
+  const cm=compact();document.body.classList.toggle('compact',cm);
+  if(cm){layoutCompact(tb,W,H,n);return}
   const av=Math.round(Math.max(38,Math.min(124,Math.min(W/(n<=2?3.2:n<=4?4.6:n<=6?5.6:n<=9?7:8.6),H/(n<=4?3.6:n<=8?5:6)))));
   tb.style.setProperty('--av',av+'px');
   const lx=Math.max(av*.75,W*.08),rx=W-lx,ty=Math.max(av*.95,H*.16),by=H-Math.max(av*.95,H*.13);
