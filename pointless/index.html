@@ -379,7 +379,8 @@ main{max-width:none;margin:0;padding:8px 10px 0;flex:1;min-height:0;width:100%}
 .hand{position:static;padding:6px 0 max(8px,env(safe-area-inset-bottom));border-top:0;box-shadow:none}
 @media(min-width:1000px){
   #bChat{display:inline-flex!important}#handDock{display:block!important}#composer{grid-template-columns:auto minmax(0,1fr) auto auto!important}
-  #room{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage side" "hand side"}
+  #room{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage side" "hand side";align-items:stretch}
+  .stage{min-height:360px}.hand{align-self:end}
   #room.battle{grid-template-areas:"stage side" "hand side"}
   #side{display:flex!important;flex-direction:column;gap:10px;grid-area:side;min-height:0;overflow-y:auto;position:static;max-height:none;padding-bottom:10px}
   #after{max-height:none;overflow:visible}
