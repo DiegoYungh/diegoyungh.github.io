@@ -482,7 +482,7 @@ const store=ST?ST.prefs:{get(k){try{return JSON.parse(localStorage.getItem('poin
 
 const T={en:{
 room:'Coffee Squad room',demoRoom:'Demo room with bots',openStory:'Open story {a}',tapMore:'tap for details',allDoneHint:'Add more in Stories.',noDesc:'No description yet.',lastVote:'How it was estimated',editStory:'Edit this story',titleL:'Title',descL:'Description',prev:'Previous',next:'Next',voteThis:'Vote on this one',saved:'Saved',upNext:'Up next',history:'History',copyCsv:'Copy history as CSV',copied:'Copied to the clipboard',copyFail:'Could not copy here',noHist:'Settled stories show up here, with every vote and how the battle went.',seeAll:'See all',nothingNext:'Nothing else in the queue.',
-hKO:'{a} won the battle with {b}',hAgree:'{a} agreed, {b} won',hStop:'Battle stopped: {a} vs {b}',hMoves:'{a} moves',hRounds:'{a} rounds',
+hKO:'{a} won the battle with {b}',hAgree:'{a} agreed, {b} won',hStop:'Battle stopped: {a} vs {b}',hHost:'Host picked after {a} vs {b}',hMoves:'{a} moves',hRounds:'{a} rounds',
 rooms:'Rooms',thisRoom:'You are in',person:'person here',people:'people here',roomGoLbl:'Create or join a room',newRoomPh:'e.g. team-falcon',create:'Go',roomHint:'Anyone who opens the same name joins the same room. The first one in is the host.',recent:'Your recent rooms',roomBad:'Use letters and numbers',
 keyForget:'Remove my key',keyGone:'Your GIPHY key was removed from this browser',gifLimit:'Your GIPHY key hit its hourly limit. Try again later or paste a GIPHY link below.',
 roomLbl:'Room “{a}”',deck:'Room',pen:'Doodle',sound:'Sound',guide:'Style guide',back:'Back to the room',stories:'Stories',
@@ -515,7 +515,7 @@ photo:'Upload a photo',removePhoto:'Use a drawn face',cropTitle:'Fit your photo'
 cropHint:'Drag to move. Transparent PNGs stay square, without the circle.',usePhoto:'Use this',cancel:'Cancel',photoBad:'Couldn’t open that image.',
 bTitle:'Argument battle!',bStart:'{a} vs {b}. Fight!',bTurn:'{a}’s turn',bYourTurn:'Your turn: make your argument',
 bPh:'Why is it {a}?',bAttack:'Attack',bAgree:'I agree',bQuick:'Quick arguments',bThinking:'{a} is thinking…',bSpect:'Cheer by throwing emojis at the fighters.',
-bUsed:'{a} used {b}!',bCrit:'Critical argument!',bKO:'{a} ran out of conviction!',bAgreed:'{a} agreed.',bWins:'Team {a} wins!',bStarting:'The host is starting the battle…',
+bUsed:'{a} used {b}!',bCrit:'Critical argument!',bKO:'{a} ran out of conviction!',bZero:'{a} ran out of conviction.',bZeroHint:'The bar is just for fun: keep arguing or tap I agree. The host can also pick.',bAgreed:'{a} agreed.',bWins:'Team {a} wins!',bStarting:'The host is starting the battle…',
 bStop:'Stop the battle',bEmpty:'Make your argument first.',hp:'conviction',botAgree:'Okay, okay… I agree.',you:'You',
 say:'Say',sayTitle:'Say something',sayPh:'Short message',send:'Send',chat:'Chat',chatPh:'Say something…',chatEmpty:'Messages show up here and pop over the sender’s seat.',trending:'Trending on GIPHY',results:'Results',gifKeyAsk:'GIF search uses your own free GIPHY key, so each person gets their own hourly limit. Until you save one, you can still paste GIPHY links below.',gifStep1:'Create an account and an app of type API in the',gifDash:'GIPHY developer dashboard',gifStep2:'Copy the API key it shows.',gifStep3:'Paste it here and tap Save. Only this browser keeps it; nobody else sees it.',gifAskHost:'GIF search turns on when {a}, the host, adds a GIPHY key. You can still paste a GIF link.',keyBad:'That doesn’t look like a working GIPHY key.',keySaved:'GIPHY key saved. GIF search is on for the room.',gifs:'GIFs',gifSearch:'Search GIFs',gifPaste:'Or paste a GIPHY link',gifNoKey:'GIF search turns on when the host adds a GIPHY key in Room settings. You can still paste a GIF link.',giphyKey:'GIPHY API key (turns on GIF search)',giphyHint:'Free key from the GIPHY developer dashboard. Everyone in this room uses it for searching.',gifBad:'That link isn’t a GIPHY or Tenor GIF.',gifDemo:'GIFs work in the live room. The demo only sends text.',gifNone:'No GIFs found.',quick:['Ship it!','Need coffee','Hot take incoming','Can we timebox this?','LGTM'],
 arenas:{felt:'Training hall',field:'Stadium lawn',lava:'Lava crater',ice:'Glacier',city:'Night rooftop'}
@@ -617,6 +617,9 @@ let dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open('pointless',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
 async function idbGet(k){if(ST)return ST.blobs.get(k);const d=await db();if(!d)return null;return new Promise(r=>{try{const q=d.transaction('b').objectStore('b').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 async function idbSet(k,v){if(ST)return ST.blobs.put(k,v);const d=await db();if(!d)return;try{d.transaction('b','readwrite').objectStore('b').put(v,k)}catch(e){}}
+const BLOB_PART=48000,parts=new Map();
+function sendBlob(h,d){const n=Math.ceil(d.length/BLOB_PART);if(n<=1){bcast('blob',{h,d});return}
+  for(let i=0;i<n;i++)setTimeout(()=>bcast('blob',{h,i,n,d:d.slice(i*BLOB_PART,(i+1)*BLOB_PART)}),i*150)}
 function putBlob(d){const h=hash(d);blobs.set(h,d);idbSet(h,d);return h}
 function want(h){
   if(!okHash(h)||blobs.has(h))return;const now=Date.now();if(now-(pending.get(h)||0)<8000)return;pending.set(h,now);
@@ -780,8 +783,13 @@ function onNet(event,payload){
   if(event==='room'){lastRoomAt=Date.now();applyRoom(payload)}
   else if(event==='syncq'){if(!Rm.v)return;const asked=Date.now();setTimeout(()=>{if(lastRoomAt>asked)return;lastRoomAt=Date.now();bcast('room',Rm)},rand(40,500))}
   else if(event==='fx')onFx(payload);
-  else if(event==='blobq'){const h=payload&&payload.h;if(!okHash(h)||!blobs.has(h))return;const asked=Date.now();setTimeout(()=>{if((sentAt.get(h)||0)>asked)return;sentAt.set(h,Date.now());bcast('blob',{h,d:blobs.get(h)})},rand(30,600))}
-  else if(event==='blob'){const h=payload&&payload.h,d=payload&&payload.d;if(!okHash(h))return;sentAt.set(h,Date.now());if(blobs.has(h)||!okBlob(d)||hash(d)!==h)return;idbSet(h,d);gotBlob(h,d)}
+  else if(event==='blobq'){const h=payload&&payload.h;if(!okHash(h)||!blobs.has(h))return;const asked=Date.now();setTimeout(()=>{if((sentAt.get(h)||0)>asked)return;sentAt.set(h,Date.now());sendBlob(h,blobs.get(h))},rand(30,600))}
+  else if(event==='blob'){const h=payload&&payload.h;let d=payload&&payload.d;if(!okHash(h)||typeof d!=='string')return;sentAt.set(h,Date.now());if(blobs.has(h))return;
+    const n=payload.n,i=payload.i;
+    if(Number.isInteger(n)&&n>1){if(n>8||!Number.isInteger(i)||i<0||i>=n||d.length>BLOB_PART)return;
+      let pc=parts.get(h);if(!pc||pc.n!==n){pc={n,got:new Array(n),at:Date.now()};parts.set(h,pc)}pc.got[i]=d;
+      if(pc.got.filter(x=>typeof x==='string').length<n)return;parts.delete(h);d=pc.got.join('')}
+    if(!okBlob(d)||hash(d)!==h)return;idbSet(h,d);gotBlob(h,d)}
 }
 /* first one in an empty room becomes host; with a storage backend, the last saved room comes back */
 function claimRoom(){
@@ -843,13 +851,13 @@ function cleanHist(h){
   if(!h||typeof h!=='object'||!Number.isInteger(h.i))return null;const st=x=>String(x??'').slice(0,140);
   const o={i:h.i,id:String(h.id||'').slice(0,16),title:st(h.title),v:String(h.v??'').slice(0,8),at:+h.at||0,r:Number.isInteger(h.r)?h.r:1,
     votes:Array.isArray(h.votes)?h.votes.slice(0,30).map(x=>Array.isArray(x)?[String(x[0]).slice(0,24),String(x[1]).slice(0,8)]:null).filter(Boolean):[],avg:h.avg==null?null:+h.avg,agree:+h.agree||0,b:null};
-  if(h.b&&typeof h.b==='object')o.b={lo:String(h.b.lo).slice(0,8),hi:String(h.b.hi).slice(0,8),low:st(h.b.low).slice(0,80),high:st(h.b.high).slice(0,80),w:['low','high',''].includes(h.b.w)?h.b.w:'',how:['ko','agree','stop'].includes(h.b.how)?h.b.how:'stop',n:+h.b.n||0,by:st(h.b.by).slice(0,24)};
+  if(h.b&&typeof h.b==='object')o.b={lo:String(h.b.lo).slice(0,8),hi:String(h.b.hi).slice(0,8),low:st(h.b.low).slice(0,80),high:st(h.b.high).slice(0,80),w:['low','high',''].includes(h.b.w)?h.b.w:'',how:['ko','agree','stop','host'].includes(h.b.how)?h.b.how:'stop',n:+h.b.n||0,by:st(h.b.by).slice(0,24)};
   return o;
 }
 function histEntry(v){
   const st=S.stories[S.story];if(!st)return null;const a=R.an||{},b=curBattle(),nm=ids=>joinNames(ids.map(x=>nameOf(idIn(x))));
   return cleanHist({i:S.story,id:st.id,title:L(st.title),v,at:Date.now(),r:Rm.round,votes:(a.v||[]).map(x=>[nameOf(x.id),cards()[R.votes[x.id]]]).concat(Object.keys(R.votes).filter(id=>!(a.v||[]).some(x=>x.id===id)).map(id=>[nameOf(id),cards()[R.votes[id]]])),avg:a.avg??null,agree:a.agree||0,
-    b:b?{lo:b.sides.low.v,hi:b.sides.high.v,low:nm(b.sides.low.ids),high:nm(b.sides.high.ids),w:b.end?b.end.w:'',how:b.end?b.end.how:'stop',n:b.log.length,by:b.end&&b.end.by?nameOf(idIn(b.end.by)):''}:null});
+    b:b?{lo:b.sides.low.v,hi:b.sides.high.v,low:nm(b.sides.low.ids),high:nm(b.sides.high.ids),w:b.end?b.end.w:(String(v)===String(b.sides.low.v)?'low':String(v)===String(b.sides.high.v)?'high':''),how:b.end?b.end.how:'host',n:b.log.length,by:b.end&&b.end.by?nameOf(idIn(b.end.by)):''}:null});
 }
 function allowed(prev,next){
   if(!ONLINE||!prev.owner||next.by===prev.owner)return true;
@@ -951,8 +959,7 @@ function startBattle(){
 function attackAs(id,text){
   const b=curBattle();if(!b||b.end)return;const side=sideOf(b,id);if(!side||side!==b.turn)return;
   const crit=Math.random()<.2,d=Math.round(22+(text.length>60?10:0)+(crit?15:0)+rand(0,6)),o=otherSide(side),move=pick(MOVES[side]);
-  pushRoom(r=>{const B=r.battle;B.sides[o].hp=Math.max(0,B.sides[o].hp-d);B.log.push({s:side,id,m:move,t:text.slice(0,200),d,c:crit});B.log=B.log.slice(-14);
-    if(B.sides[o].hp<=0)B.end={w:side,how:'ko',by:id};else B.turn=o});
+  pushRoom(r=>{const B=r.battle;B.sides[o].hp=Math.max(0,B.sides[o].hp-d);B.log.push({s:side,id,m:move,t:text.slice(0,200),d,c:crit});B.log=B.log.slice(-14);B.turn=o});
 }
 function concedeAs(id){const b=curBattle();if(!b||b.end)return;const side=sideOf(b,id);if(!side)return;pushRoom(r=>{r.battle.end={w:otherSide(side),how:'agree',by:id}})}
 function stopBattle(){if(hostOnly())pushRoom(r=>{if(r.battle)r.battle.end={w:'',how:'stop',by:myId}})}
@@ -975,7 +982,7 @@ function botBattle(){
   const side=b.turn,ids=b.sides[side].ids.filter(id=>id!=='me');if(!ids.length||b.sides[side].ids.includes('me'))return;
   const id=pick(ids);
   later(rand(2600,4200),()=>{const c=curBattle();if(!c||c.end||c.turn!==side)return;
-    if(c.sides[side].hp<40&&Math.random()<.5){say(id,t('botAgree'),0,1);concedeAs(id)}
+    if(c.sides[side].hp<=0||(c.sides[side].hp<40&&Math.random()<.5)){say(id,t('botAgree'),0,1);concedeAs(id)}
     else{const line=pick(L(LINES[side]));say(id,line,3000,1);attackAs(id,line)}});
 }
 function hpCls(h){return h<30?'low':h<60?'mid':''}
@@ -991,6 +998,7 @@ function renderBattle(b){
     if(b.end.how==='ko')log+=`<p><b>${esc(t('bKO',joinNames(team(otherSide(b.end.w)).map(nameOf))))}</b> ${esc(t('bWins',b.sides[b.end.w].v))}</p>`;
     else if(b.end.how==='agree')log+=`<p><b>${esc(t('bAgreed',nameOf(idIn(b.end.by))))}</b> ${esc(t('bWins',b.sides[b.end.w].v))}</p>`;
   }
+  if(!b.end)['low','high'].filter(x=>b.sides[x].hp<=0).forEach(x=>{log+=`<p><b>${esc(t('bZero',joinNames(team(x).map(nameOf))))}</b> ${esc(t('bZeroHint'))}</p>`});
   let ctl='';
   if(!b.end){
     if(my&&b.turn===my)ctl=`<p class="bl">${t('bYourTurn')}</p><textarea id="myArg" maxlength="200" placeholder="${esc(t('bPh',b.sides[my].v))}"></textarea><p class="bl">${t('bQuick')}</p><div class="chips">${L(LINES[my]).map(x=>`<button class="chip qa">${esc(x)}</button>`).join('')}</div><div class="row"><button class="btn coral" id="bAtk">${t('bAttack')}</button><button class="btn ghost light" id="bAgr">${t('bAgree')}</button></div>`;
@@ -1107,9 +1115,12 @@ function renderPot(){
   else pot.innerHTML=`<p class="lbl">${t('suggest')}</p><div class="big">${esc(a.sug)}</div><div class="meter" aria-hidden="true"><i style="width:${a.agree}%"></i></div><p class="cnt">${a.avg!=null?t('avg')+' '+fmt(a.avg)+' · ':''}${a.agree}% ${t('cons')}</p>`;
   if(!host){acts.innerHTML=hostHere()?'':`<button class="btn sun" id="bTake">${t('takeOver')}</button>`;$('#bTake')&&($('#bTake').onclick=act.takeOver);return}
   const win=b&&b.end&&b.end.w?b.sides[b.end.w].v:null,val=win??(a.n?a.sug:null);
-  acts.innerHTML=(b&&!b.end?`<button class="btn ghost" id="bStop">${t('bStop')}</button>`:'')+`<button class="btn ghost ${b&&b.end?'glow':''}" id="bRevote">${t('revote')}</button>${val!=null?`<button class="btn sun" id="bAccept">${t('accept',esc(val))}</button>`:''}`;
+  const live=b&&!b.end,opts=live?[...new Set([b.sides.low.v,b.sides.high.v])]:[];
+  acts.innerHTML=(live?`<button class="btn ghost" id="bStop">${t('bStop')}</button>`:'')+`<button class="btn ghost ${b&&b.end?'glow':''}" id="bRevote">${t('revote')}</button>`
+    +(live?opts.map(v=>`<button class="btn sun pick" data-v="${esc(v)}">${t('accept',esc(v))}</button>`).join(''):val!=null?`<button class="btn sun" id="bAccept">${t('accept',esc(val))}</button>`:'');
   $('#bRevote').onclick=act.revote;$('#bStop')&&($('#bStop').onclick=stopBattle);
   $('#bAccept')&&($('#bAccept').onclick=()=>act.accept(val));
+  $$('#acts .pick').forEach(x=>x.onclick=()=>act.accept(x.dataset.v));
 }
 function waitOn(){const w=P.filter(p=>R.votes[p.id]==null).map(p=>p.id==='me'?(S.lang==='pt'?'você':'you'):L(p.name));return t('waitOn',w.length>3?w.slice(0,3).join(', ')+' '+t('andMore',w.length-3):joinNames(w))}
 function renderHand(){
@@ -1512,7 +1523,7 @@ function histHtml(h,full){
   if(!h)return '';
   const when=h.at?new Date(h.at).toLocaleString('en',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   const vs=h.votes.length?`<div class="hv">${h.votes.map(([n,c])=>`<span><b>${esc(c)}</b>${esc(n)}</span>`).join('')}</div>`:'';
-  const b=h.b?`<p class="hb2">${h.b.how==='ko'?esc(t('hKO',h.b.w==='low'?h.b.low:h.b.high,h.b.w==='low'?h.b.lo:h.b.hi,h.b.w==='low'?h.b.high:h.b.low)):h.b.how==='agree'?esc(t('hAgree',h.b.by||'?',h.b.w==='low'?h.b.lo:h.b.hi)):esc(t('hStop',h.b.low+' ('+h.b.lo+')',h.b.high+' ('+h.b.hi+')'))}${h.b.n?' · '+esc(t('hMoves',h.b.n)):''}</p>`:'';
+  const b=h.b?`<p class="hb2">${h.b.how==='ko'?esc(t('hKO',h.b.w==='low'?h.b.low:h.b.high,h.b.w==='low'?h.b.lo:h.b.hi,h.b.w==='low'?h.b.high:h.b.low)):h.b.how==='agree'?esc(t('hAgree',h.b.by||'?',h.b.w==='low'?h.b.lo:h.b.hi)):h.b.how==='host'?esc(t('hHost',h.b.low+' ('+h.b.lo+')',h.b.high+' ('+h.b.hi+')')):esc(t('hStop',h.b.low+' ('+h.b.lo+')',h.b.high+' ('+h.b.hi+')'))}${h.b.n?' · '+esc(t('hMoves',h.b.n)):''}</p>`:'';
   return `<div class="hist ${full?'full':''}"><div class="hrow2"><span class="est">${esc(h.v)}</span><div><b>${esc(h.id)} · ${esc(h.title)}</b><small>${esc(when)}${h.avg!=null?' · '+t('avg')+' '+fmt(h.avg):''}${h.agree?' · '+h.agree+'% '+t('cons'):''}${h.r>1?' · '+esc(t('hRounds',h.r)):''}</small></div></div>${full?vs+b:''}</div>`;
 }
 function openStory(i){
